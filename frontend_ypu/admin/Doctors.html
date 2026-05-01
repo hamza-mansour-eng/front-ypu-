@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ypu — Doctors Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --beige: #d4c5b9;
+            --beige-light: #ece4dc;
+            --beige-xl: #f7f3ef;
+            --gold: #c9a876;
+            --gold-dk: #a87d45;
+            --white: #ffffff;
+            --text: #1e1e1e;
+            --text-2: #5a5a5a;
+            --text-3: #9a9a9a;
+            --border: #e8e0d8;
+            --sh-sm: 0 2px 10px rgba(0, 0, 0, 0.055);
+            --sh-md: 0 6px 22px rgba(0, 0, 0, 0.09);
+            --sh-lg: 0 18px 48px rgba(0, 0, 0, 0.13);
+            --c-doctor: #5b8dee;
+            --c-danger: #e84545;
+            --sw: 268px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f1ed;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sw);
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            z-index: 900;
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--beige-light);
+            border-radius: 2px;
+        }
+
+        .sb-brand {
+            padding: 28px 22px 24px;
+            background: linear-gradient(140deg, #2d2520 0%, #4a3728 60%, #614832 100%);
+            flex-shrink: 0;
+        }
+
+        .sb-logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .sb-logo span {
+            color: var(--gold);
+        }
+
+        .sb-sub {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.55);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        .sb-section-label {
+            padding: 18px 22px 6px;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--text-3);
+        }
+
+        .sb-nav {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .sb-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 9px;
+            color: var(--text-2);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all .22s;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .sb-link:hover {
+            background: var(--beige-xl);
+            color: var(--gold-dk);
+        }
+
+        .sb-link.active {
+            background: linear-gradient(110deg, rgba(201, 168, 118, .16) 0%, rgba(201, 168, 118, .06) 100%);
+            color: var(--gold-dk);
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--gold);
+        }
+
+        .sb-link svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .sb-count {
+            margin-left: auto;
+            background: var(--beige-light);
+            color: var(--text-2);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .sb-link.active .sb-count {
+            background: var(--gold);
+            color: #fff;
+        }
+
+        .sb-footer {
+            margin-top: auto;
+            padding: 16px 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sb-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--beige-xl);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .av {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--beige) 0%, var(--gold) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .av img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .sb-uname {
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .sb-urole {
+            font-size: 10.5px;
+            color: var(--text-3);
+            margin-top: 1px;
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 9px;
+            background: linear-gradient(135deg, #e84545 0%, #c82222 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .22s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(232, 69, 69, .35);
+        }
+
+        .btn-logout svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: var(--sw);
+            padding: 32px 30px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .page-head h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .page-head p {
+            font-size: 13px;
+            color: var(--text-3);
+            margin-top: 5px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 13px;
+            width: 240px;
+            transition: border-color .22s, box-shadow .22s;
+        }
+
+        .search-wrap:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(201, 168, 118, .13);
+        }
+
+        .search-wrap svg {
+            width: 15px;
+            height: 15px;
+            stroke: #b8b0a8;
+            stroke-width: 2;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .search-wrap input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text);
+            background: transparent;
+        }
+
+        .search-wrap input::placeholder {
+            color: #bbb;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 17px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .22s;
+            white-space: nowrap;
+        }
+
+        .btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4b882 0%, var(--gold) 100%);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(201, 168, 118, .3);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(201, 168, 118, .4);
+        }
+
+        /* Stats */
+        .stat-single {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 26px;
+            box-shadow: var(--sh-sm);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 22px;
+            max-width: 300px;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, rgba(91, 141, 238, .15), rgba(91, 141, 238, .08));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--c-doctor);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .stat-num {
+            font-family: 'Poppins', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        /* Card */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: var(--sh-sm);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to right, var(--beige-xl), #fff);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tscroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead tr {
+            background: var(--beige-xl);
+        }
+
+        thead th {
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            color: var(--text-3);
+            white-space: nowrap;
+            border-bottom: 2px solid var(--border);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f0ebe5;
+            transition: background .15s;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fdf9f5;
+        }
+
+        tbody td {
+            padding: 13px 14px;
+            vertical-align: middle;
+        }
+
+        /* User Cell */
+        .u-cell {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .u-av {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(91, 141, 238, .25), rgba(91, 141, 238, .12));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--c-doctor);
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .u-av img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .u-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .u-email {
+            font-size: 11.5px;
+            color: var(--text-3);
+            margin-top: 1px;
+        }
+
+        /* Department Badge */
+        .dept-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(91, 141, 238, .1);
+            color: #1a5dc8;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .dept-badge svg {
+            width: 11px;
+            height: 11px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* Action Buttons */
+        .abtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 9px;
+            border: none;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .18s;
+            white-space: nowrap;
+        }
+
+        .abtn svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .abtn-view {
+            background: rgba(201, 168, 118, .13);
+            color: #9b6d2a;
+        }
+
+        .abtn-view:hover {
+            background: rgba(201, 168, 118, .26);
+            transform: translateY(-1px);
+        }
+
+        .abtn-edit {
+            background: rgba(60, 166, 224, .13);
+            color: #1a7db0;
+        }
+
+        .abtn-edit:hover {
+            background: rgba(60, 166, 224, .26);
+            transform: translateY(-1px);
+        }
+
+        .abtn-delete {
+            background: rgba(232, 69, 69, .12);
+            color: #c82222;
+        }
+
+        .abtn-delete:hover {
+            background: rgba(232, 69, 69, .24);
+            transform: translateY(-1px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 52px 20px;
+            color: var(--text-3);
+            font-size: 13px;
+        }
+
+        .spinner {
+            width: 34px;
+            height: 34px;
+            border: 3px solid var(--beige-light);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin .85s linear infinite;
+            margin: 0 auto 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Modals */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(3px);
+        }
+
+        .overlay.show {
+            display: flex;
+            animation: fdin .22s ease;
+        }
+
+        @keyframes fdin {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--sh-lg);
+            width: 100%;
+            max-width: 460px;
+            animation: sup .26s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes sup {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* View Modal */
+        .view-modal {
+            max-width: 400px;
+        }
+
+        .view-banner {
+            background: linear-gradient(140deg, #2d2520 0%, #614832 100%);
+            padding: 28px 24px 22px;
+            text-align: center;
+            border-radius: 16px 16px 0 0;
+            position: relative;
+        }
+
+        .view-av {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(91, 141, 238, .3), rgba(91, 141, 238, .15));
+            border: 2.5px solid rgba(255, 255, 255, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .22);
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .view-av img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .view-uname {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .view-usub {
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, .5);
+            margin-top: 3px;
+        }
+
+        .view-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+        }
+
+        .view-body {
+            padding: 18px 22px 22px;
+        }
+
+        .view-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid #f0ebe5;
+        }
+
+        .view-row:last-child {
+            border-bottom: none;
+        }
+
+        .view-key {
+            color: var(--text-3);
+            font-weight: 500;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .view-val {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        /* Form Modal */
+        .modal-hd {
+            padding: 22px 24px;
+            background: linear-gradient(140deg, #2d2520 0%, #614832 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-hd h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            margin: 0;
+        }
+
+        .xbtn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, .7);
+            font-size: 20px;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            transition: background .2s;
+        }
+
+        .xbtn:hover {
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+        }
+
+        .modal-bd {
+            padding: 24px;
+        }
+
+        .fg {
+            margin-bottom: 16px;
+        }
+
+        .fg label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--text-2);
+            margin-bottom: 6px;
+        }
+
+        .fg input,
+        .fg select,
+        .fg textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--white);
+            transition: border-color .22s, box-shadow .22s;
+        }
+
+        .fg input:focus,
+        .fg select:focus,
+        .fg textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(201, 168, 118, .12);
+        }
+
+        .fg .hint {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-top: 5px;
+        }
+
+        .fg-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .modal-ft {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .mbtn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .22s;
+        }
+
+        .mbtn-submit {
+            background: linear-gradient(135deg, #d4b882, var(--gold));
+            color: #fff;
+        }
+
+        .mbtn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--sh-md);
+        }
+
+        .mbtn-cancel {
+            background: var(--beige-xl);
+            color: var(--text-2);
+        }
+
+        .mbtn-cancel:hover {
+            background: var(--beige-light);
+        }
+
+        /* Delete Modal */
+        .del-modal {
+            max-width: 380px;
+        }
+
+        .del-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(232, 69, 69, .1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .del-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: #e84545;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 22px;
+            padding: 12px 18px;
+            border-radius: 9px;
+            box-shadow: var(--sh-md);
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            z-index: 2000;
+            max-width: 340px;
+            animation: sup .25s ease;
+        }
+
+        .toast-ok {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #e84545, #c82222);
+        }
+
+        /* Image Preview */
+        #imagePreview {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        #imagePreview img {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 14px;
+            }
+
+            .fg-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sb-brand">
+            <div class="sb-logo">y<span>p</span>u</div>
+            <div class="sb-sub">Clinic Management</div>
+        </div>
+
+        <div class="sb-section-label">Navigation</div>
+        <ul class="sb-nav">
+            <li>
+                <a class="sb-link" href="dashboard.html">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a class="sb-link" href="departments.html">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    Departments
+                </a>
+            </li>
+                  <li>
+            <a class="sb-link " href="coordinators.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                Coordinators
+                <span class="sb-count" id="sc-coord">0</span>
+            </a>
+        </li>
+            <li>
+                <a class="sb-link active" href="doctors.html">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Doctors
+                    <span class="sb-count" id="sc-doctors">0</span>
+                </a>
+            </li>
+                <li>
+            <a class="sb-link " href="years.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                Years
+                <span class="sb-count" id="sc-years">0</span>
+            </a>
+        </li>
+          <li>
+            <a class="sb-link " href="subjects.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Subjects
+                <span class="sb-count" id="sc-subjects">0</span>
+            </a>
+        </li>
+           <li>
+            <a class="sb-link " href="posts.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                Posts
+                <span class="sb-count" id="sc-posts">0</span>
+            </a>
+        </li>
+        </ul>
+
+        <div class="sb-footer">
+            <div class="sb-user">
+                <div class="av" id="sbAvatar">A</div>
+                <div>
+                    <div class="sb-uname" id="sbName">Admin</div>
+                    <div class="sb-urole">Administrator</div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="topbar">
+            <div class="page-head">
+                <h1>Doctors</h1>
+                <p id="pageSubtitle">Loading…</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-wrap">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search by name, email, department…" oninput="renderTable()">
+                </div>
+                <button class="btn btn-gold" onclick="openAdd()">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    Add Doctor
+                </button>
+            </div>
+        </div>
+
+        <div class="stat-single">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num" id="st-total">—</div>
+                <div class="stat-label">Total Doctors</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title" id="cardTitle">All Doctors</span>
+            </div>
+            <div class="tscroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Image</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div class="spinner"></div>
+                                <div>Loading…</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- View Modal -->
+    <div class="overlay" id="viewOverlay">
+        <div class="modal view-modal">
+            <div class="view-banner">
+                <button class="xbtn view-close-btn" onclick="closeView()">✕</button>
+                <div class="view-av" id="vAv">
+                    <img id="vAvatarImg" src="" alt="" style="display:none;">
+                    <span id="vAvatarText">D</span>
+                </div>
+                <div class="view-uname" id="vName">—</div>
+                <div class="view-usub">Doctor</div>
+            </div>
+            <div class="view-body" id="vBody"></div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="overlay" id="formOverlay">
+        <div class="modal">
+            <div class="modal-hd">
+                <h3 id="modalTitle">Add Doctor</h3>
+                <button class="xbtn" onclick="closeForm()">✕</button>
+            </div>
+            <div class="modal-bd">
+                <div class="fg-row">
+                    <div class="fg">
+                        <label>Full Name</label>
+                        <input type="text" id="fName" placeholder="Dr. Ahmad Ali">
+                    </div>
+                    <div class="fg">
+                        <label>Email</label>
+                        <input type="email" id="fEmail" placeholder="doctor@clinic.com">
+                    </div>
+                </div>
+                <div class="fg">
+                    <label>
+                        Password
+                        <span id="pwdHint" style="font-size:10px;color:var(--text-3);font-weight:400;">
+                            (min 6 characters)
+                        </span>
+                    </label>
+                    <input type="password" id="fPassword" placeholder="••••••">
+                </div>
+                <div class="fg">
+                    <label>Department</label>
+                    <select id="fDept">
+                        <option value="">— Select department —</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label>Profile Image</label>
+                    <input type="file" id="fImage" accept="image/*">
+                    <div class="hint">Optional. Max 2MB. JPG, PNG, GIF</div>
+                    <div id="imagePreview" style="display:none;">
+                        <img src="" alt="Preview">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-ft">
+                <button class="mbtn mbtn-cancel" onclick="closeForm()">Cancel</button>
+                <button class="mbtn mbtn-submit" id="submitBtn" onclick="submitForm()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="overlay" id="delOverlay">
+        <div class="modal del-modal">
+            <div class="modal-hd">
+                <h3>Delete Doctor</h3>
+                <button class="xbtn" onclick="closeDel()">✕</button>
+            </div>
+            <div class="modal-bd" style="text-align:center;padding:28px 24px 20px;">
+                <div class="del-icon">
+                    <svg viewBox="0 0 24 24">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4h4v2" />
+                    </svg>
+                </div>
+                <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px;">Are you sure?</div>
+                <div style="font-size:13px;color:var(--text-2);">
+                    You are about to delete <strong id="delName">this doctor</strong>.<br>
+                    This action <strong>cannot be undone</strong>.
+                </div>
+            </div>
+            <div class="modal-ft" style="justify-content:center;gap:10px;">
+                <button class="mbtn mbtn-cancel" style="padding:9px 24px;" onclick="closeDel()">Cancel</button>
+                <button class="mbtn" style="background:linear-gradient(135deg,#e84545,#c82222);color:#fff;padding:9px 24px;" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API = 'http://127.0.0.1:8000/api';
+        const ADMIN_API = 'http://127.0.0.1:8000/api/admin';
+
+        // Auth helpers
+        const token = () => localStorage.getItem('authToken');
+        const me = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // State
+        let doctors = [];
+        let departments = [];
+        let editId = null;
+        let deleteId = null;
+        let selectedFile = null;
+
+        // Image preview
+        document.getElementById('fImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.style.display = 'block';
+                    preview.querySelector('img').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            const u = me();
+            if (!token() || !u) {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('sbName').textContent = u.name || 'Admin';
+            document.getElementById('sbAvatar').textContent = (u.name || 'A')[0].toUpperCase();
+            await Promise.all([loadDoctors(), loadDepartments()]);
+        });
+
+        // Load doctors
+        async function loadDoctors() {
+            try {
+                const res = await fetch(`${ADMIN_API}/doctors`, {
+                    headers: {
+                        'Authorization': `Bearer ${token()}`
+                    }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                doctors = Array.isArray(data) ? data : (data.data || []);
+                updateStats();
+                renderTable();
+            } catch (e) {
+                console.error(e);
+                toast('Failed to load doctors: ' + e.message, 'error');
+                document.getElementById('tableBody').innerHTML =
+                    `<tr><td colspan="6" class="empty-state">Failed to load data</td></tr>`;
+            }
+        }
+
+        // Load departments
+        async function loadDepartments() {
+            try {
+                const res = await fetch(`${API}/departments`, {
+                    headers: {
+                        'Authorization': `Bearer ${token()}`
+                    }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                departments = data.data || data || [];
+                populateDeptSelect();
+            } catch (e) {
+                console.error('Departments load error:', e);
+            }
+        }
+
+        // Populate department select
+        function populateDeptSelect() {
+            const sel = document.getElementById('fDept');
+            sel.innerHTML = '<option value="">— Select department —</option>' +
+                departments.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('st-total').textContent = doctors.length;
+            document.getElementById('sc-doctors').textContent = doctors.length;
+            document.getElementById('pageSubtitle').textContent =
+                `${doctors.length} doctor${doctors.length !== 1 ? 's' : ''} registered`;
+        }
+
+        // Render table
+        function renderTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const list = q ?
+                doctors.filter(d =>
+                    (d.user?.name || '').toLowerCase().includes(q) ||
+                    (d.user?.email || '').toLowerCase().includes(q) ||
+                    (d.department?.name || '').toLowerCase().includes(q)
+                ) : [...doctors];
+
+            document.getElementById('cardTitle').textContent =
+                q ? `Results for "${q}"` : 'All Doctors';
+
+            const body = document.getElementById('tableBody');
+
+            if (!list.length) {
+                body.innerHTML = `<tr><td colspan="6" class="empty-state">No doctors found</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = list.map((d, i) => {
+                const name = d.user?.name || '—';
+                const email = d.user?.email || '—';
+                const dept = d.department?.name || '—';
+                const imageUrl = d.image ? resolveImage(d.image) : null;
+
+                return `<tr>
+                    <td style="color:var(--text-3);font-size:11.5px;font-weight:600">${i + 1}</td>
+                    <td>
+                        <div class="u-cell">
+                            <div class="u-av">
+                                ${imageUrl ?
+                                        `<img src="${imageUrl}" alt="${esc(name)}" style="width:100%;height:100%;object-fit:cover;">` :
+                                        (name[0]?.toUpperCase() || 'D')
+                                    }
+                            </div>
+                            <div>
+                                <div class="u-name">${esc(name)}</div>
+                                <div class="u-email">${esc(email)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="dept-badge">
+                            <svg viewBox="0 0 24 24" width="12" height="12">
+                                <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                            ${esc(dept)}
+                        </span>
+                    </td>
+                    <td>
+                        ${imageUrl ?
+                                `<img src="${imageUrl}" alt="doctor" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">` :
+                                '—'
+                            }
+                    </td>
+                    <td style="color:var(--text-3);font-size:12px">${fmtDate(d.created_at)}</td>
+                    <td>
+                        <div style="display:flex;gap:5px;">
+                            <button class="abtn abtn-view" onclick="openView(${d.id})">
+                                <svg viewBox="0 0 24 24" width="14" height="14">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M22 12c-2.667 4.667-6 7-10 7s-7.333-2.333-10-7c2.667-4.667 6-7 10-7s7.333 2.333 10 7z" />
+                                </svg>
+                                View
+                            </button>
+                            <button class="abtn abtn-edit" onclick="openEdit(${d.id})">
+                                <svg viewBox="0 0 24 24" width="14" height="14">
+                                    <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Edit
+                            </button>
+                            <button class="abtn abtn-delete" onclick="openDel(${d.id}, '${esc(name)}')">
+                                <svg viewBox="0 0 24 24" width="14" height="14">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4h4v2" />
+                                </svg>
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Open view modal
+        function openView(id) {
+            const d = doctors.find(x => x.id == id);
+            if (!d) return;
+
+            const name = d.user?.name || '—';
+            const email = d.user?.email || '—';
+            const dept = d.department?.name || '—';
+            const imageUrl = d.image ? resolveImage(d.image) : null;
+
+            const vAv = document.getElementById('vAv');
+            const vAvatarImg = document.getElementById('vAvatarImg');
+            const vAvatarText = document.getElementById('vAvatarText');
+
+            if (imageUrl) {
+                vAvatarImg.src = imageUrl;
+                vAvatarImg.style.display = 'block';
+                vAvatarText.style.display = 'none';
+            } else {
+                vAvatarImg.style.display = 'none';
+                vAvatarText.style.display = 'block';
+                vAvatarText.textContent = name[0]?.toUpperCase() || 'D';
+            }
+
+            document.getElementById('vName').textContent = name;
+
+            document.getElementById('vBody').innerHTML = `
+                <div class="view-row">
+                    <span class="view-key">Doctor ID</span>
+                    <span class="view-val">#${d.id}</span>
+                </div>
+                <div class="view-row">
+                    <span class="view-key">Full Name</span>
+                    <span class="view-val">${esc(name)}</span>
+                </div>
+                <div class="view-row">
+                    <span class="view-key">Email</span>
+                    <span class="view-val">${esc(email)}</span>
+                </div>
+                <div class="view-row">
+                    <span class="view-key">Department</span>
+                    <span class="view-val">${esc(dept)}</span>
+                </div>
+                <div class="view-row">
+                    <span class="view-key">Joined</span>
+                    <span class="view-val">${fmtDate(d.created_at)}</span>
+                </div>
+            `;
+
+            document.getElementById('viewOverlay').classList.add('show');
+        }
+
+        function closeView() {
+            document.getElementById('viewOverlay').classList.remove('show');
+        }
+
+        // Open add form
+        function openAdd() {
+            editId = null;
+            selectedFile = null;
+            document.getElementById('modalTitle').textContent = 'Add Doctor';
+            document.getElementById('submitBtn').textContent = 'Create';
+            document.getElementById('fName').value = '';
+            document.getElementById('fEmail').value = '';
+            document.getElementById('fPassword').value = '';
+            document.getElementById('fDept').value = '';
+            document.getElementById('fImage').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('pwdHint').style.display = 'inline';
+            document.getElementById('formOverlay').classList.add('show');
+        }
+
+        // Open edit form
+        function openEdit(id) {
+            const d = doctors.find(x => x.id == id);
+            if (!d) return;
+
+            editId = id;
+            selectedFile = null;
+            document.getElementById('modalTitle').textContent = 'Edit Doctor';
+            document.getElementById('submitBtn').textContent = 'Save Changes';
+            document.getElementById('fName').value = d.user?.name || '';
+            document.getElementById('fEmail').value = d.user?.email || '';
+            document.getElementById('fPassword').value = '';
+            document.getElementById('fDept').value = d.department_id || d.department?.id || '';
+            document.getElementById('fImage').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('pwdHint').style.display = 'inline';
+            document.getElementById('formOverlay').classList.add('show');
+        }
+
+        function closeForm() {
+            document.getElementById('formOverlay').classList.remove('show');
+        }
+
+        // Submit form
+        async function submitForm() {
+            const name = document.getElementById('fName').value.trim();
+            const email = document.getElementById('fEmail').value.trim();
+            const password = document.getElementById('fPassword').value.trim();
+            const department_id = document.getElementById('fDept').value;
+
+            // Validation
+            if (!name) {
+                toast('Name is required', 'error');
+                return;
+            }
+            if (!email) {
+                toast('Email is required', 'error');
+                return;
+            }
+            if (!editId && !password) {
+                toast('Password is required for new doctors', 'error');
+                return;
+            }
+            if (password && password.length < 6) {
+                toast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            if (!department_id) {
+                toast('Please select a department', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('email', email);
+            formData.append('department_id', department_id);
+            if (password) formData.append('password', password);
+            if (selectedFile) formData.append('image', selectedFile);
+
+            try {
+                const url = editId ? `${ADMIN_API}/doctors/${editId}` : `${ADMIN_API}/doctors`;
+
+                // Add _method=PUT for edit requests
+                if (editId) {
+                    formData.append('_method', 'PUT');
+                }
+
+                const res = await fetch(url, {
+                    method: 'POST', // Always POST for FormData
+                    headers: {
+                        'Authorization': `Bearer ${token()}`
+                    },
+                    body: formData
+                });
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.message || `HTTP ${res.status}`);
+                }
+
+                closeForm();
+                await loadDoctors();
+                toast(editId ? 'Doctor updated ✓' : 'Doctor created ✓');
+            } catch (e) {
+                toast('Error: ' + e.message, 'error');
+            }
+        }
+
+        // Open delete modal
+        function openDel(id, name) {
+            deleteId = id;
+            document.getElementById('delName').textContent = `"${name}"`;
+            document.getElementById('delOverlay').classList.add('show');
+        }
+
+        function closeDel() {
+            document.getElementById('delOverlay').classList.remove('show');
+        }
+
+        // Confirm delete
+        async function confirmDelete() {
+            if (!deleteId) return;
+            try {
+                const res = await fetch(`${ADMIN_API}/doctors/${deleteId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token()}`
+                    }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                closeDel();
+                await loadDoctors();
+                toast('Doctor deleted');
+            } catch (e) {
+                toast('Failed to delete: ' + e.message, 'error');
+            }
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await fetch(`${API}/logout`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token()}`
+                    }
+                });
+            } finally {
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Helper: resolve image URL
+        function resolveImage(path) {
+            if (!path) return null;
+            if (path.startsWith('http')) return path;
+            const clean = path.replace(/^\/+/, '');
+            return `http://127.0.0.1:8000/storage/${clean}`;
+        }
+
+        // Helper: format date
+        function fmtDate(d) {
+            if (!d) return '—';
+            return new Date(d).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        // Helper: escape HTML
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c]));
+        }
+
+        // Helper: toast notification
+        function toast(msg, type = 'ok') {
+            const el = document.createElement('div');
+            el.className = `toast toast-${type}`;
+            el.textContent = msg;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        // Backdrop close for modals
+        ['viewOverlay', 'formOverlay', 'delOverlay'].forEach(id => {
+            document.getElementById(id).addEventListener('click', e => {
+                if (e.target.id !== id) return;
+                if (id === 'viewOverlay') closeView();
+                else if (id === 'formOverlay') closeForm();
+                else closeDel();
+            });
+        });
+    </script>
+</body>
+
+</html>

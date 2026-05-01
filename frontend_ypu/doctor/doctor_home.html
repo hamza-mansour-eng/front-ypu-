@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ypu — Doctor Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --beige:       #d4c5b9;
+            --beige-light: #ece4dc;
+            --beige-xl:    #f7f3ef;
+            --gold:        #c9a876;
+            --gold-dk:     #a87d45;
+            --white:       #ffffff;
+            --text:        #1e1e1e;
+            --text-2:      #5a5a5a;
+            --text-3:      #9a9a9a;
+            --border:      #e8e0d8;
+            --sh-sm:       0 2px 10px rgba(0,0,0,0.055);
+            --sh-md:       0 6px 22px rgba(0,0,0,0.09);
+            --sh-lg:       0 18px 48px rgba(0,0,0,0.13);
+            --c-doctor:    #9b6fd4;
+            --c-doc-dk:    #7040b0;
+            --c-subject:   #e8845a;
+            --c-post:      #3db98a;
+            --c-year:      #5b8dee;
+            --sw: 268px;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font-family:'DM Sans', sans-serif; background:#f4f1ed; min-height:100vh; color:var(--text); }
+
+        /* ════════ SIDEBAR ════════ */
+        .sidebar { position:fixed; left:0; top:0; width:var(--sw); height:100vh; background:var(--white); border-right:1px solid var(--border); box-shadow:5px 0 30px rgba(0,0,0,0.06); display:flex; flex-direction:column; z-index:900; overflow-y:auto; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:var(--beige-light); border-radius:2px; }
+        .sb-brand { padding:28px 22px 24px; background:linear-gradient(140deg,#2d2520 0%,#4a3728 60%,#614832 100%); flex-shrink:0; }
+        .sb-logo { font-family:'Poppins',sans-serif; font-size:32px; font-weight:900; color:#fff; letter-spacing:-2px; line-height:1; }
+        .sb-logo span { color:var(--gold); }
+        .sb-sub { font-size:10.5px; font-weight:500; color:rgba(255,255,255,0.55); letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
+        .sb-section-label { padding:18px 22px 6px; font-size:9.5px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:var(--text-3); }
+        .sb-nav { list-style:none; padding:0 10px; }
+        .sb-link { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:9px; color:var(--text-2); text-decoration:none; font-size:13.5px; font-weight:500; transition:all .22s; margin-bottom:2px; cursor:pointer; }
+        .sb-link:hover { background:var(--beige-xl); color:var(--gold-dk); }
+        .sb-link.active { background:linear-gradient(110deg,rgba(155,111,212,.14),rgba(155,111,212,.05)); color:var(--c-doc-dk); font-weight:600; box-shadow:inset 3px 0 0 var(--c-doctor); }
+        .sb-link svg { width:17px; height:17px; stroke:currentColor; stroke-width:2; fill:none; flex-shrink:0; }
+        .sb-count { margin-left:auto; background:var(--beige-light); color:var(--text-2); font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; min-width:22px; text-align:center; }
+        .sb-link.active .sb-count { background:var(--c-doctor); color:#fff; }
+        .sb-footer { margin-top:auto; padding:16px 14px; border-top:1px solid var(--border); }
+        .sb-user { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--beige-xl); border-radius:10px; margin-bottom:10px; }
+        .av { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--c-doctor),var(--c-doc-dk)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex-shrink:0; overflow:hidden; }
+        .av img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+        .sb-uname { font-size:12.5px; font-weight:600; line-height:1.2; }
+        .sb-urole { font-size:10.5px; color:var(--text-3); margin-top:1px; }
+        .btn-logout { width:100%; padding:9px; background:linear-gradient(135deg,#e84545,#c82222); color:#fff; border:none; border-radius:8px; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; transition:all .22s; display:flex; align-items:center; justify-content:center; gap:6px; }
+        .btn-logout:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(232,69,69,.35); }
+        .btn-logout svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+
+        /* ════════ MAIN ════════ */
+        .main { margin-left:var(--sw); padding:32px 30px; min-height:100vh; }
+
+        /* ── HERO ── */
+        .hero {
+            background:linear-gradient(135deg,#2d2520 0%,#4a3728 55%,#614832 100%);
+            border-radius:20px; padding:32px 36px;
+            display:flex; align-items:center; gap:28px;
+            margin-bottom:24px; position:relative; overflow:hidden;
+        }
+        .hero::before {
+            content:''; position:absolute; inset:0;
+            background:radial-gradient(ellipse at 80% 50%, rgba(201,168,118,.18) 0%, transparent 60%);
+            pointer-events:none;
+        }
+        .hero-avatar {
+            width:80px; height:80px; border-radius:50%;
+            border:3px solid rgba(201,168,118,.5);
+            background:linear-gradient(135deg,var(--c-doctor),var(--c-doc-dk));
+            display:flex; align-items:center; justify-content:center;
+            color:#fff; font-family:'Poppins',sans-serif; font-size:28px; font-weight:800;
+            flex-shrink:0; overflow:hidden; position:relative; z-index:1;
+            box-shadow:0 0 0 6px rgba(201,168,118,.15);
+        }
+        .hero-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+        .hero-info { flex:1; position:relative; z-index:1; }
+        .hero-greeting { font-size:12px; font-weight:600; color:rgba(255,255,255,.5); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+        .hero-name { font-family:'Poppins',sans-serif; font-size:24px; font-weight:800; color:#fff; letter-spacing:-0.5px; line-height:1.1; }
+        .hero-meta { display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+        .hero-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:20px; font-size:11.5px; font-weight:600; }
+        .chip-dept  { background:rgba(155,111,212,.25); color:#d4a8ff; }
+        .chip-email { background:rgba(255,255,255,.1); color:rgba(255,255,255,.7); }
+        .chip-online { background:rgba(61,185,138,.2); color:#5ddbb0; }
+        .hero-chip svg { width:11px; height:11px; stroke:currentColor; stroke-width:2; fill:none; }
+        .online-dot { width:7px; height:7px; border-radius:50%; background:#3db98a; display:inline-block; animation:pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+
+        .hero-actions { display:flex; flex-direction:column; gap:8px; position:relative; z-index:1; flex-shrink:0; }
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border:none; border-radius:9px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:all .22s; white-space:nowrap; text-decoration:none; }
+        .btn svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+        .btn-gold { background:linear-gradient(135deg,var(--gold),var(--gold-dk)); color:#fff; box-shadow:0 2px 10px rgba(201,168,118,.3); }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(201,168,118,.4); }
+        .btn-ghost-w { background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.2); color:rgba(255,255,255,.85); }
+        .btn-ghost-w:hover { background:rgba(255,255,255,.18); }
+
+        /* ── STATS ── */
+        .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+        .stat-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:20px; box-shadow:var(--sh-sm); position:relative; overflow:hidden; transition:transform .2s, box-shadow .2s; }
+        .stat-card:hover { transform:translateY(-2px); box-shadow:var(--sh-md); }
+        .stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:14px 14px 0 0; }
+        .stat-purple::after { background:linear-gradient(90deg,var(--c-doctor),#b48ae8); }
+        .stat-orange::after { background:linear-gradient(90deg,var(--c-subject),#f0a070); }
+        .stat-green::after  { background:linear-gradient(90deg,var(--c-post),#70d4a8); }
+        .stat-icon { width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+        .stat-icon svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.8; fill:none; }
+        .icon-purple { background:rgba(155,111,212,.12); color:var(--c-doctor); }
+        .icon-orange { background:rgba(232,132,90,.12);  color:var(--c-subject); }
+        .icon-green  { background:rgba(61,185,138,.12);  color:var(--c-post); }
+        .stat-num { font-family:'Poppins',sans-serif; font-size:32px; font-weight:900; letter-spacing:-1px; line-height:1; }
+        .stat-label { font-size:12px; color:var(--text-3); font-weight:500; margin-top:4px; }
+
+        /* ── BOTTOM GRID ── */
+        .bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+        /* ── SECTION CARD ── */
+        .section-card { background:var(--white); border:1px solid var(--border); border-radius:16px; box-shadow:var(--sh-sm); overflow:hidden; }
+        .section-head { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:linear-gradient(to right,var(--beige-xl),#fff); }
+        .section-title { font-family:'Poppins',sans-serif; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:7px; }
+        .section-title svg { width:15px; height:15px; stroke:currentColor; stroke-width:2; fill:none; }
+        .section-title-doc  { color:var(--c-doctor); }
+        .section-title-post { color:var(--c-post); }
+        .section-link { font-size:11.5px; font-weight:600; color:var(--c-doctor); text-decoration:none; display:flex; align-items:center; gap:3px; }
+        .section-link:hover { text-decoration:underline; }
+        .section-link svg { width:11px; height:11px; stroke:currentColor; stroke-width:2.5; fill:none; }
+        .section-body { padding:12px; }
+
+        /* ── SUBJECT ITEM ── */
+        .subj-item { display:flex; align-items:center; gap:11px; padding:11px 10px; border-radius:10px; transition:background .15s; cursor:default; }
+        .subj-item:hover { background:var(--beige-xl); }
+        .subj-thumb { width:40px; height:40px; border-radius:10px; overflow:hidden; flex-shrink:0; background:linear-gradient(135deg,rgba(232,132,90,.18),rgba(232,132,90,.06)); display:flex; align-items:center; justify-content:center; }
+        .subj-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+        .subj-thumb svg { width:18px; height:18px; stroke:var(--c-subject); stroke-width:1.8; fill:none; }
+        .subj-info { flex:1; min-width:0; }
+        .subj-name { font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .subj-meta { font-size:11px; color:var(--text-3); margin-top:2px; }
+        .subj-posts-badge { font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; background:rgba(61,185,138,.1); color:#1e8a62; flex-shrink:0; }
+
+        /* ── POST ITEM ── */
+        .post-item { display:flex; align-items:flex-start; gap:11px; padding:11px 10px; border-radius:10px; transition:background .15s; }
+        .post-item:hover { background:var(--beige-xl); }
+        .post-dot { width:8px; height:8px; border-radius:50%; background:var(--c-post); flex-shrink:0; margin-top:5px; }
+        .post-dot.has-file { background:var(--c-year); }
+        .post-info { flex:1; min-width:0; }
+        .post-title-sm { font-size:13px; font-weight:600; color:var(--text); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .post-subj-sm { font-size:11px; color:var(--text-3); margin-top:2px; }
+        .post-date-sm { font-size:11px; color:var(--text-3); flex-shrink:0; white-space:nowrap; }
+
+        /* ── PROFILE MODAL ── */
+        .overlay { position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(3px); }
+        .modal { background:var(--white);border-radius:16px;box-shadow:var(--sh-lg);width:100%;max-width:460px;animation:sup .26s ease; }
+        .modal-head { padding:22px 24px;background:linear-gradient(140deg,#2d2520 0%,#614832 100%);display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0; }
+        .modal-head h3 { font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#fff;margin:0; }
+        .modal-close { background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer; }
+        .modal-body { padding:24px; }
+        .modal-foot { padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end; }
+        .form-group { margin-bottom:15px; }
+        .form-label { display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);margin-bottom:6px; }
+        .form-input { width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;color:var(--text);background:var(--white);outline:none;transition:border-color .22s; }
+        .form-input:focus { border-color:var(--c-doctor); }
+        .btn-primary { background:linear-gradient(135deg,#b484f0,var(--c-doctor));color:#fff;box-shadow:0 2px 10px rgba(155,111,212,.3); }
+        .btn-primary:hover { transform:translateY(-2px);box-shadow:0 6px 18px rgba(155,111,212,.4); }
+        .btn-ghost-d { background:var(--beige-xl);border:1.5px solid var(--border);color:var(--text-2); }
+        .btn-ghost-d:hover { background:var(--beige-light); }
+
+        /* ── EMPTY / SPINNER ── */
+        .item-empty { text-align:center; padding:30px 16px; color:var(--text-3); font-size:12.5px; }
+        .spinner { width:30px; height:30px; border:3px solid var(--beige-light); border-top-color:var(--gold); border-radius:50%; animation:spin .85s linear infinite; margin:0 auto; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+
+        /* ── TOAST ── */
+        .toast { position:fixed;bottom:20px;right:22px;padding:12px 18px;border-radius:9px;box-shadow:var(--sh-md);font-size:13px;font-weight:600;color:#fff;z-index:2000;max-width:340px;animation:sup .25s ease; }
+        .toast-ok { background:linear-gradient(135deg,#4caf50,#388e3c); }
+        .toast-error { background:linear-gradient(135deg,#e84545,#c82222); }
+        @keyframes sup { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+        @media(max-width:1100px) { .bottom-grid { grid-template-columns:1fr; } }
+        @media(max-width:800px) { .stats-grid { grid-template-columns:1fr 1fr; } }
+        @media(max-width:768px) { .sidebar{transform:translateX(-100%);} .main{margin-left:0;padding:20px 14px;} .hero{flex-direction:column;text-align:center;} }
+    </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+    <div class="sb-brand">
+        <div class="sb-logo">y<span>p</span>u</div>
+        <div class="sb-sub">Doctor Portal</div>
+    </div>
+    <div class="sb-section-label">Navigation</div>
+    <ul class="sb-nav">
+        <li><a class="sb-link active" href="doctor_home.html">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Dashboard
+        </a></li>
+        <li><a class="sb-link" href="doctor_posts.html">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            My Posts
+            <span class="sb-count" id="sc-posts">0</span>
+        </a></li>
+    </ul>
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="av" id="sbAvatar">D</div>
+            <div>
+                <div class="sb-uname" id="sbName">Doctor</div>
+                <div class="sb-urole">Department Doctor</div>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign Out
+        </button>
+    </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-avatar" id="heroAvatar">D</div>
+        <div class="hero-info">
+            <div class="hero-greeting" id="heroGreeting">Good morning</div>
+            <div class="hero-name" id="heroName">Doctor</div>
+            <div class="hero-meta">
+                <span class="hero-chip chip-dept" id="heroDept">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    Loading…
+                </span>
+                <span class="hero-chip chip-email" id="heroEmail">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    —
+                </span>
+                <span class="hero-chip chip-online">
+                    <span class="online-dot"></span> Online
+                </span>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <button class="btn btn-gold" onclick="openEditProfile()">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Edit Profile
+            </button>
+            <button class="btn btn-ghost-w" onclick="openChangePassword()">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Change Password
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card stat-purple">
+            <div class="stat-icon icon-purple">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div class="stat-num" id="st-subjects">—</div>
+            <div class="stat-label">My Subjects</div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-icon icon-green">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            </div>
+            <div class="stat-num" id="st-posts">—</div>
+            <div class="stat-label">Total Posts</div>
+        </div>
+        <div class="stat-card stat-orange">
+            <div class="stat-icon icon-orange">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            </div>
+            <div class="stat-num" id="st-files">—</div>
+            <div class="stat-label">Posts with Files</div>
+        </div>
+    </div>
+
+    <!-- Bottom grid -->
+    <div class="bottom-grid">
+
+        <!-- My Subjects -->
+        <div class="section-card">
+            <div class="section-head">
+                <div class="section-title section-title-doc">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    My Subjects
+                </div>
+            </div>
+            <div class="section-body" id="subjectsList">
+                <div style="text-align:center;padding:20px"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+        <!-- Recent Posts -->
+        <div class="section-card">
+            <div class="section-head">
+                <div class="section-title section-title-post">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                    Recent Posts
+                </div>
+                <a class="section-link" href="doctor_posts.html">
+                    View All
+                    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+            <div class="section-body" id="recentPostsList">
+                <div style="text-align:center;padding:20px"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<!-- ═══ EDIT PROFILE MODAL ═══ -->
+<div class="overlay" id="editOverlay">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>Edit Profile</h3>
+            <button class="modal-close" onclick="closeModal('editOverlay')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Image Upload -->
+            <div class="form-group" style="text-align:center;margin-bottom:20px">
+                <div style="position:relative;display:inline-block;cursor:pointer" onclick="document.getElementById('eImage').click()">
+                    <div id="eAvatarPreview" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--c-doctor),var(--c-doc-dk));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;overflow:hidden;margin:0 auto;border:3px solid var(--border);">D</div>
+                    <div style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:var(--sh-sm)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                    </div>
+                </div>
+                <p style="font-size:11px;color:var(--text-3);margin-top:8px">Click to change photo</p>
+                <input type="file" id="eImage" accept="image/*" style="display:none" onchange="onProfileImageChange(this)">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="eName" class="form-input" placeholder="Your name…">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="eEmail" class="form-input" placeholder="Your email…">
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-ghost-d" onclick="closeModal('editOverlay')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveProfile()" id="saveProfileBtn">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ CHANGE PASSWORD MODAL ═══ -->
+<div class="overlay" id="pwOverlay">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>Change Password</h3>
+            <button class="modal-close" onclick="closeModal('pwOverlay')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" id="pwNew" class="form-input" placeholder="New password…">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" id="pwConfirm" class="form-input" placeholder="Confirm password…">
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-ghost-d" onclick="closeModal('pwOverlay')">Cancel</button>
+            <button class="btn btn-primary" onclick="savePassword()">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Update Password
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API   = 'http://127.0.0.1:8000/api';
+const token = () => localStorage.getItem('authToken');
+const me    = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+let mySubjects  = [];
+let postsBySubj = {};
+let doctorRecordId = null;
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', async () => {
+    const u = me();
+    if (!token() || !u) { location.href = 'login.html'; return; }
+    if (u.role !== 'doctor') { location.href = 'login.html'; return; }
+
+    // Greeting
+    const hr = new Date().getHours();
+    document.getElementById('heroGreeting').textContent =
+        hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
+
+    // Basic info from localStorage
+    document.getElementById('heroName').textContent   = u.name || 'Doctor';
+    document.getElementById('sbName').textContent     = u.name || 'Doctor';
+    document.getElementById('sbAvatar').textContent   = (u.name || 'D')[0].toUpperCase();
+    document.getElementById('heroAvatar').textContent = (u.name || 'D')[0].toUpperCase();
+    document.getElementById('heroEmail').innerHTML = `
+        <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        ${esc(u.email || '—')}`;
+    if (u.image) setAvatarImg(u.image);
+
+    await loadDoctorMe();
+    await loadSubjects();
+    await loadAllPosts();
+    renderSubjects();
+    renderRecentPosts();
+    updateStats();
+});
+
+/* ─── LOAD DOCTOR ME ─── */
+async function loadDoctorMe() {
+    try {
+        const res  = await fetch(`${API}/doctor/subjects`, { headers:{ Authorization:`Bearer ${token()}` } });
+        // We just use this to confirm role; actual subjects come from next call
+        // Try to get doctor record from user profile
+        const u = me();
+        // Try doctors endpoint to find our record
+    } catch(e) {}
+}
+
+/* ─── LOAD SUBJECTS ─── */
+async function loadSubjects() {
+    try {
+        const res  = await fetch(`${API}/doctor/subjects`, { headers:{ Authorization:`Bearer ${token()}` } });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        mySubjects = Array.isArray(data) ? data : (data.data || []);
+
+        // get dept name from first subject
+        const deptName = mySubjects[0]?.department?.name || null;
+        if (deptName) {
+            document.getElementById('heroDept').innerHTML = `
+                <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                ${esc(deptName)}`;
+        } else {
+            document.getElementById('heroDept').textContent = 'Doctor';
+        }
+    } catch(e) { mySubjects = []; }
+}
+
+/* ─── LOAD ALL POSTS ─── */
+async function loadAllPosts() {
+    if (!mySubjects.length) return;
+    await Promise.allSettled(
+        mySubjects.map(s =>
+            fetch(`${API}/subjects/${s.id}/posts`, { headers:{ Authorization:`Bearer ${token()}` } })
+                .then(r => r.ok ? r.json() : [])
+                .then(data => {
+                    const posts = Array.isArray(data) ? data : (data.data || []);
+                    postsBySubj[s.id] = posts.map(p => ({ ...p, _subjName: s.name }));
+                })
+        )
+    );
+}
+
+/* ─── UPDATE STATS ─── */
+function updateStats() {
+    const all      = Object.values(postsBySubj).flat();
+    const withFile = all.filter(p => p.file_url || p.file).length;
+    document.getElementById('st-subjects').textContent = mySubjects.length;
+    document.getElementById('st-posts').textContent    = all.length;
+    document.getElementById('st-files').textContent    = withFile;
+    document.getElementById('sc-posts').textContent    = all.length;
+}
+
+/* ─── RENDER SUBJECTS ─── */
+function renderSubjects() {
+    const el = document.getElementById('subjectsList');
+    if (!mySubjects.length) {
+        el.innerHTML = `<div class="item-empty">No subjects assigned yet.</div>`;
+        return;
+    }
+    el.innerHTML = mySubjects.map(s => {
+        const imgUrl  = s.image ? resolveImage(s.image) : null;
+        const yr      = s.year?.name || '—';
+        const dept    = s.department?.name || '—';
+        const pCount  = (postsBySubj[s.id] || []).length;
+        return `
+        <div class="subj-item">
+            <div class="subj-thumb">
+                ${imgUrl
+                    ? `<img src="${imgUrl}" alt="${esc(s.name)}">`
+                    : `<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`
+                }
+            </div>
+            <div class="subj-info">
+                <div class="subj-name">${esc(s.name)}</div>
+                <div class="subj-meta">${esc(yr)} · ${esc(dept)}</div>
+            </div>
+            <span class="subj-posts-badge">${pCount} post${pCount !== 1 ? 's' : ''}</span>
+        </div>`;
+    }).join('');
+}
+
+/* ─── RENDER RECENT POSTS ─── */
+function renderRecentPosts() {
+    const el = document.getElementById('recentPostsList');
+    const all = Object.values(postsBySubj).flat()
+        .sort((a,b) => new Date(b.created_at||0) - new Date(a.created_at||0))
+        .slice(0, 6);
+
+    if (!all.length) {
+        el.innerHTML = `<div class="item-empty">No posts yet. <a href="doctor_posts.html" style="color:var(--c-doctor);font-weight:600;">Add your first post →</a></div>`;
+        return;
+    }
+
+    el.innerHTML = all.map(p => {
+        const hasFile = !!(p.file_url || p.file);
+        const dateStr = p.created_at ? fmtDate(p.created_at) : '—';
+        return `
+        <div class="post-item">
+            <div class="post-dot ${hasFile ? 'has-file' : ''}"></div>
+            <div class="post-info">
+                <div class="post-title-sm">${esc(p.title || 'Untitled')}</div>
+                <div class="post-subj-sm">${esc(p._subjName || '—')}${hasFile ? ' · 📎' : ''}</div>
+            </div>
+            <div class="post-date-sm">${dateStr}</div>
+        </div>`;
+    }).join('');
+}
+
+/* ─── EDIT PROFILE ─── */
+function openEditProfile() {
+    const u = me();
+    document.getElementById('eName').value  = u?.name  || '';
+    document.getElementById('eEmail').value = u?.email || '';
+
+    // reset file input
+    document.getElementById('eImage').value = '';
+    window._newProfileImage = null;
+
+    // show current avatar in preview
+    const preview = document.getElementById('eAvatarPreview');
+    const initial = (u?.name || 'D')[0].toUpperCase();
+    if (u?.image) {
+        const url = resolveImage(u.image);
+        preview.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" onerror="this.parentElement.textContent='${initial}'">`;
+    } else {
+        preview.textContent = initial;
+    }
+
+    document.getElementById('editOverlay').style.display = 'flex';
+}
+
+function onProfileImageChange(input) {
+    const file = input.files[0];
+    if (!file) return;
+    window._newProfileImage = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('eAvatarPreview').innerHTML =
+            `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+    };
+    reader.readAsDataURL(file);
+}
+
+async function saveProfile() {
+    const name  = document.getElementById('eName').value.trim();
+    const email = document.getElementById('eEmail').value.trim();
+    if (!name || !email) { toast('Name and email are required', 'error'); return; }
+
+    const btn = document.getElementById('saveProfileBtn');
+    btn.disabled = true;
+
+    // استخدم FormData عشان تدعم رفع الصورة
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('email', email);
+    fd.append('_method', 'PUT');
+    if (window._newProfileImage) fd.append('image', window._newProfileImage);
+
+    try {
+        // Laravel method spoofing: POST with _method=PUT لأن FormData ما تشتغل مع PUT مباشرة
+        const res = await fetch(`${API}/doctor/profile`, {
+            method: 'POST',
+            headers: { Authorization:`Bearer ${token()}`, Accept:'application/json' },
+            body: fd
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${res.status}`);
+        }
+
+        const data    = await res.json();
+        const newImg  = data.image || null;
+        const updated = { ...me(), name, email, ...(newImg ? { image: newImg } : {}) };
+        localStorage.setItem('currentUser', JSON.stringify(updated));
+
+        // update UI
+        document.getElementById('heroName').textContent = name;
+        document.getElementById('sbName').textContent   = name;
+
+        if (newImg) {
+            setAvatarImg(newImg);
+        } else {
+            document.getElementById('sbAvatar').textContent   = name[0].toUpperCase();
+            document.getElementById('heroAvatar').textContent = name[0].toUpperCase();
+        }
+
+        document.getElementById('heroEmail').innerHTML = `
+            <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            ${esc(email)}`;
+
+        closeModal('editOverlay');
+        toast('Profile updated ✓');
+    } catch(e) {
+        toast('Error: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+/* ─── CHANGE PASSWORD ─── */
+function openChangePassword() {
+    document.getElementById('pwNew').value     = '';
+    document.getElementById('pwConfirm').value = '';
+    document.getElementById('pwOverlay').style.display = 'flex';
+}
+
+async function savePassword() {
+    const pw1 = document.getElementById('pwNew').value;
+    const pw2 = document.getElementById('pwConfirm').value;
+    if (!pw1)           { toast('Enter a new password', 'error'); return; }
+    if (pw1 !== pw2)    { toast('Passwords do not match', 'error'); return; }
+    if (pw1.length < 6) { toast('Minimum 6 characters', 'error'); return; }
+
+    const u = me();
+    try {
+        const res = await fetch(`${API}/doctor/profile`, {
+            method: 'PUT',
+            headers: { Authorization:`Bearer ${token()}`, 'Content-Type':'application/json', Accept:'application/json' },
+            body: JSON.stringify({ name: u.name, email: u.email, password: pw1 })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        closeModal('pwOverlay');
+        toast('Password updated ✓');
+    } catch(e) {
+        toast('Error: ' + e.message, 'error');
+    }
+}
+
+/* ─── LOGOUT ─── */
+async function logout() {
+    try { await fetch(`${API}/logout`, { method:'POST', headers:{ Authorization:`Bearer ${token()}` } }); } finally {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('currentUser');
+        location.href = 'login.html';
+    }
+}
+
+/* ─── HELPERS ─── */
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function openChangePassword() {
+    document.getElementById('pwNew').value     = '';
+    document.getElementById('pwConfirm').value = '';
+    document.getElementById('pwOverlay').style.display = 'flex';
+}
+function setAvatarImg(img) {
+    const url = resolveImage(img);
+    if (!url) return;
+    const html = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" onerror="this.parentElement.textContent='D'">`;
+    document.getElementById('sbAvatar').innerHTML   = html;
+    document.getElementById('heroAvatar').innerHTML = html;
+}
+function resolveImage(img) {
+    if (!img) return null;
+    if (img.startsWith('http')) return img;
+    const clean = img.replace(/^\/+/, '');
+    return `http://127.0.0.1:8000/${clean.startsWith('storage/') ? clean : 'storage/' + clean}`;
+}
+function fmtDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+['editOverlay','pwOverlay'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) closeModal(id);
+    });
+});
+</script>
+</body>
+</html>

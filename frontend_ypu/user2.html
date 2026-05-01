@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ypu — Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:       #0f0d0b;
+  --ink-2:     #3a3530;
+  --ink-3:     #7a7370;
+  --sand:      #f0ebe4;
+  --sand-2:    #e8e0d6;
+  --sand-3:    #d4c9bb;
+  --cream:     #faf8f5;
+  --white:     #ffffff;
+  --gold:      #c8973e;
+  --gold-lt:   #e8b96a;
+  --gold-dk:   #9a6e22;
+  --rust:      #c2522b;
+  --teal:      #2b7a6f;
+  --indigo:    #3d52a0;
+  --border:    #e2d9ce;
+  --sh:        0 2px 12px rgba(15,13,11,.07);
+  --sh-md:     0 8px 32px rgba(15,13,11,.12);
+  --sh-lg:     0 20px 60px rgba(15,13,11,.18);
+  --sw: 280px;
+  --r: 16px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'DM Sans', sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--sand); }
+::-webkit-scrollbar-thumb { background:var(--sand-3); border-radius:3px; }
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+.sidebar {
+  position:fixed; left:0; top:0;
+  width:var(--sw); height:100vh;
+  background:var(--ink);
+  display:flex; flex-direction:column;
+  z-index:900;
+  overflow-y:auto;
+}
+
+.sb-brand {
+  padding:32px 24px 28px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  position:relative;
+  overflow:hidden;
+}
+.sb-brand::before {
+  content:'';
+  position:absolute;
+  width:200px; height:200px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(200,151,62,.15) 0%, transparent 70%);
+  top:-60px; right:-60px;
+  pointer-events:none;
+}
+.sb-logo {
+  font-family:'Playfair Display', serif;
+  font-size:38px; font-weight:900;
+  color:var(--white);
+  letter-spacing:-2px;
+  line-height:1;
+}
+.sb-logo em {
+  font-style:normal;
+  color:var(--gold);
+}
+.sb-tagline {
+  font-family:'Syne', sans-serif;
+  font-size:9px; font-weight:600;
+  letter-spacing:3.5px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.35);
+  margin-top:8px;
+}
+
+/* progress trail */
+.sb-trail {
+  padding:28px 20px 16px;
+  flex:1;
+}
+.sb-trail-label {
+  font-size:9px; font-weight:700;
+  letter-spacing:2.5px; text-transform:uppercase;
+  color:rgba(255,255,255,.25);
+  margin-bottom:16px;
+  padding-left:4px;
+}
+.trail-step {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 12px;
+  border-radius:10px;
+  margin-bottom:4px;
+  cursor:default;
+  transition:all .2s;
+  position:relative;
+}
+.trail-step.done { cursor:pointer; }
+.trail-step.done:hover { background:rgba(255,255,255,.06); }
+.trail-step.active { background:rgba(200,151,62,.12); }
+
+.trail-dot {
+  width:8px; height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  flex-shrink:0;
+  transition:all .3s;
+  position:relative;
+}
+.trail-step.done .trail-dot { background:var(--gold); box-shadow:0 0 8px rgba(200,151,62,.5); }
+.trail-step.active .trail-dot { background:var(--gold-lt); box-shadow:0 0 12px rgba(232,185,106,.6); }
+.trail-step.active .trail-dot::after {
+  content:'';
+  position:absolute; inset:-4px;
+  border-radius:50%;
+  border:1.5px solid rgba(200,151,62,.4);
+  animation:pulse-ring 2s ease-in-out infinite;
+}
+@keyframes pulse-ring {
+  0%,100% { transform:scale(1); opacity:1; }
+  50% { transform:scale(1.4); opacity:0; }
+}
+.trail-name {
+  font-family:'Syne', sans-serif;
+  font-size:12px; font-weight:600;
+  color:rgba(255,255,255,.25);
+  transition:color .2s;
+}
+.trail-step.done .trail-name { color:rgba(255,255,255,.6); }
+.trail-step.active .trail-name { color:var(--gold-lt); }
+.trail-val {
+  font-size:10.5px;
+  color:rgba(255,255,255,.3);
+  margin-top:1px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  max-width:160px;
+}
+.trail-step.active .trail-val, .trail-step.done .trail-val { color:rgba(255,255,255,.45); }
+
+/* connector line */
+.trail-connector {
+  width:1.5px; height:18px;
+  background:rgba(255,255,255,.08);
+  margin-left:23px;
+}
+
+.sb-footer {
+  padding:16px 18px 20px;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.sb-user-card {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px;
+  background:rgba(255,255,255,.05);
+  border-radius:12px;
+  margin-bottom:10px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.av {
+  width:36px; height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg, var(--gold-dk), var(--gold));
+  display:flex; align-items:center; justify-content:center;
+  color:var(--white); font-weight:700; font-size:14px;
+  flex-shrink:0; overflow:hidden;
+}
+.av img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+.sb-uname { font-size:12px; font-weight:600; color:var(--white); line-height:1.2; }
+.sb-urole { font-size:10px; color:rgba(255,255,255,.3); margin-top:1px; }
+.btn-logout {
+  width:100%;
+  padding:9px;
+  background:rgba(194,82,43,.15);
+  border:1px solid rgba(194,82,43,.25);
+  color:rgba(255,255,255,.6);
+  border-radius:10px;
+  font-family:inherit; font-size:12px; font-weight:600;
+  cursor:pointer; transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.btn-logout:hover { background:rgba(194,82,43,.3); color:var(--white); }
+.btn-logout svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+
+/* ══════════════════════════════════════
+   MAIN
+══════════════════════════════════════ */
+.main {
+  margin-left:var(--sw);
+  min-height:100vh;
+  padding:0;
+  display:flex; flex-direction:column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position:sticky; top:0; z-index:100;
+  background:rgba(250,248,245,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 36px;
+  height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:20px;
+}
+.topbar-left {
+  display:flex; align-items:center; gap:0;
+}
+.bc-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  font-family:'Syne', sans-serif;
+  font-size:12px; font-weight:600;
+  color:var(--ink-3);
+  background:none; border:none;
+  cursor:default;
+  padding:6px 8px; border-radius:8px;
+  transition:all .18s;
+  white-space:nowrap;
+}
+.bc-btn.clickable { cursor:pointer; color:var(--indigo); }
+.bc-btn.clickable:hover { background:rgba(61,82,160,.08); }
+.bc-btn.current { color:var(--ink); cursor:default; }
+.bc-btn svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.2; fill:none; flex-shrink:0; }
+.bc-sep { color:var(--sand-3); font-size:18px; line-height:1; margin:0 -2px; }
+
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.top-search {
+  display:flex; align-items:center; gap:8px;
+  background:var(--sand);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:7px 12px;
+  transition:all .2s;
+  width:200px;
+}
+.top-search:focus-within { border-color:var(--gold); background:var(--white); box-shadow:0 0 0 3px rgba(200,151,62,.1); }
+.top-search svg { width:14px; height:14px; stroke:var(--ink-3); stroke-width:2; fill:none; flex-shrink:0; }
+.top-search input {
+  border:none; background:none; outline:none;
+  font-family:inherit; font-size:13px; color:var(--ink);
+  width:100%;
+}
+.top-search input::placeholder { color:var(--ink-3); }
+
+/* ── CONTENT AREA ── */
+.content {
+  padding:36px;
+  flex:1;
+}
+
+/* ════════════════════════════
+   STEP SCREENS
+════════════════════════════ */
+.step-screen { display:none; }
+.step-screen.active {
+  display:block;
+  animation:screenIn .3s cubic-bezier(.2,0,.1,1);
+}
+@keyframes screenIn {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  margin-bottom:28px;
+}
+.section-eyebrow {
+  font-family:'Syne', sans-serif;
+  font-size:10px; font-weight:700;
+  letter-spacing:3px; text-transform:uppercase;
+  color:var(--gold-dk);
+  margin-bottom:8px;
+}
+.section-title {
+  font-family:'Playfair Display', serif;
+  font-size:28px; font-weight:800;
+  color:var(--ink);
+  line-height:1.2;
+  letter-spacing:-.5px;
+}
+.section-sub {
+  font-size:14px;
+  color:var(--ink-3);
+  margin-top:6px;
+}
+
+/* ════════════════════════════
+   DEPT GRID
+════════════════════════════ */
+.dept-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+  gap:16px;
+}
+
+.dept-card {
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  padding:24px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:all .25s cubic-bezier(.2,0,.1,1);
+}
+.dept-card::after {
+  content:'';
+  position:absolute;
+  inset:0; border-radius:18px;
+  background:linear-gradient(135deg, rgba(200,151,62,.06) 0%, transparent 60%);
+  opacity:0; transition:opacity .25s;
+}
+.dept-card:hover { border-color:var(--gold); transform:translateY(-4px); box-shadow:var(--sh-md); }
+.dept-card:hover::after { opacity:1; }
+
+.dept-card-num {
+  font-family:'Playfair Display', serif;
+  font-size:56px; font-weight:900;
+  color:var(--sand-2);
+  line-height:1;
+  position:absolute;
+  top:12px; right:18px;
+  transition:color .25s;
+  pointer-events:none;
+}
+.dept-card:hover .dept-card-num { color:rgba(200,151,62,.15); }
+
+.dept-icon-wrap {
+  width:48px; height:48px;
+  border-radius:14px;
+  background:var(--sand);
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:16px;
+  transition:all .25s;
+}
+.dept-icon-wrap svg { width:22px; height:22px; stroke:var(--ink-2); stroke-width:1.7; fill:none; transition:stroke .25s; }
+.dept-card:hover .dept-icon-wrap { background:var(--gold); }
+.dept-card:hover .dept-icon-wrap svg { stroke:var(--white); }
+
+.dept-card-name {
+  font-family:'Syne', sans-serif;
+  font-size:14px; font-weight:700;
+  color:var(--ink);
+  margin-bottom:6px;
+  line-height:1.3;
+  position:relative;
+}
+.dept-card-count {
+  font-size:12px; color:var(--ink-3);
+  position:relative;
+}
+.dept-card-arrow {
+  position:absolute; bottom:20px; right:20px;
+  width:28px; height:28px;
+  border-radius:8px;
+  background:var(--sand);
+  display:flex; align-items:center; justify-content:center;
+  transition:all .22s;
+}
+.dept-card-arrow svg { width:12px; height:12px; stroke:var(--ink-3); stroke-width:2.5; fill:none; transition:all .22s; }
+.dept-card:hover .dept-card-arrow { background:var(--gold); }
+.dept-card:hover .dept-card-arrow svg { stroke:var(--white); }
+
+/* ════════════════════════════
+   YEAR GRID
+════════════════════════════ */
+.year-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+  gap:14px;
+}
+.year-card {
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:18px;
+  padding:22px 20px;
+  cursor:pointer;
+  position:relative; overflow:hidden;
+  transition:all .25s cubic-bezier(.2,0,.1,1);
+}
+.year-card:hover { transform:translateY(-4px); box-shadow:var(--sh-md); border-color:var(--teal); }
+
+.year-ordinal {
+  font-family:'Playfair Display', serif;
+  font-size:48px; font-weight:900;
+  color:var(--sand-2);
+  line-height:1;
+  margin-bottom:10px;
+  transition:color .25s;
+}
+.year-card:hover .year-ordinal { color:rgba(43,122,111,.18); }
+.year-card-name {
+  font-family:'Syne', sans-serif;
+  font-size:13.5px; font-weight:700;
+  color:var(--ink);
+}
+.year-card-sub {
+  font-size:11.5px; color:var(--ink-3);
+  margin-top:4px;
+}
+.year-card-badge {
+  position:absolute; top:14px; right:14px;
+  display:inline-flex; align-items:center;
+  padding:3px 9px;
+  background:rgba(43,122,111,.08);
+  color:var(--teal);
+  border-radius:20px;
+  font-size:10px; font-weight:700;
+  font-family:'Syne', sans-serif;
+}
+
+/* ════════════════════════════
+   SUBJECTS LIST
+════════════════════════════ */
+.subj-panel {
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:var(--sh);
+}
+.subj-panel-head {
+  padding:16px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--sand);
+}
+.subj-panel-title {
+  font-family:'Syne', sans-serif;
+  font-size:13px; font-weight:700;
+  color:var(--ink);
+}
+.count-tag {
+  display:inline-flex; align-items:center;
+  padding:3px 10px;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:20px;
+  font-size:11px; font-weight:700;
+  color:var(--ink-2);
+  font-family:'Syne', sans-serif;
+}
+
+/* subject row */
+.subj-row {
+  display:flex; align-items:center; gap:16px;
+  padding:15px 22px;
+  border-bottom:1px solid #f3ede6;
+  cursor:pointer;
+  transition:background .12s;
+  position:relative;
+}
+.subj-row::before {
+  content:'';
+  position:absolute; left:0; top:0; bottom:0;
+  width:3px;
+  background:var(--gold);
+  transform:scaleY(0);
+  transform-origin:center;
+  transition:transform .2s;
+  border-radius:0 3px 3px 0;
+}
+.subj-row:last-child { border-bottom:none; }
+.subj-row:hover { background:var(--sand); }
+.subj-row:hover::before { transform:scaleY(1); }
+
+.subj-thumb {
+  width:46px; height:46px;
+  border-radius:12px;
+  overflow:hidden; flex-shrink:0;
+  background:linear-gradient(135deg, var(--sand-2), var(--sand));
+  display:flex; align-items:center; justify-content:center;
+}
+.subj-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.subj-thumb svg { width:20px; height:20px; stroke:var(--ink-3); stroke-width:1.7; fill:none; }
+
+.subj-row-body { flex:1; min-width:0; }
+.subj-row-name {
+  font-family:'Syne', sans-serif;
+  font-size:13.5px; font-weight:700;
+  color:var(--ink);
+}
+.subj-row-doc {
+  display:flex; align-items:center; gap:6px;
+  margin-top:4px;
+}
+.doc-av-xs {
+  width:18px; height:18px;
+  border-radius:50%;
+  background:rgba(61,82,160,.12);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--indigo); font-size:8px; font-weight:700;
+  flex-shrink:0; overflow:hidden;
+}
+.doc-av-xs img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+.subj-row-doc-name { font-size:11.5px; color:var(--ink-3); }
+
+.posts-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:10.5px; font-weight:700;
+  font-family:'Syne', sans-serif;
+  white-space:nowrap;
+}
+.pill-has { background:rgba(43,122,111,.1); color:var(--teal); }
+.pill-none { background:var(--sand-2); color:var(--ink-3); }
+.pill-has::before { content:'●'; font-size:7px; margin-right:1px; }
+
+.row-chevron { color:var(--sand-3); flex-shrink:0; transition:color .15s, transform .15s; }
+.row-chevron svg { width:14px; height:14px; stroke:currentColor; stroke-width:2.5; fill:none; }
+.subj-row:hover .row-chevron { color:var(--gold); transform:translateX(3px); }
+
+/* ════════════════════════════
+   POSTS VIEW
+════════════════════════════ */
+.posts-layout {
+  display:grid;
+  grid-template-columns:290px 1fr;
+  gap:22px;
+  align-items:start;
+}
+
+/* subject card */
+.subj-card {
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  position:sticky; top:84px;
+  box-shadow:var(--sh);
+}
+.subj-card-cover {
+  height:130px;
+  background:linear-gradient(135deg, var(--sand-2), var(--sand));
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.subj-card-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+.subj-card-cover svg { width:44px; height:44px; stroke:var(--sand-3); stroke-width:1.4; fill:none; }
+
+.subj-card-body { padding:18px; }
+.subj-card-name {
+  font-family:'Playfair Display', serif;
+  font-size:16px; font-weight:800;
+  color:var(--ink); margin-bottom:14px;
+  line-height:1.3;
+}
+.meta-row {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 0;
+  border-bottom:1px solid #f0ebe4;
+}
+.meta-row:last-of-type { border-bottom:none; }
+.meta-icon {
+  width:30px; height:30px;
+  border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.meta-icon svg { width:13px; height:13px; stroke:currentColor; stroke-width:2; fill:none; }
+.mi-purple { background:rgba(61,82,160,.1); color:var(--indigo); }
+.mi-teal   { background:rgba(43,122,111,.1); color:var(--teal); }
+.mi-rust   { background:rgba(194,82,43,.1);  color:var(--rust); }
+.meta-label { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--ink-3); display:block; }
+.meta-val   { font-size:12.5px; font-weight:600; color:var(--ink); }
+
+.btn-back {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  width:100%;
+  padding:11px;
+  background:var(--sand);
+  border:none; border-top:1px solid var(--border);
+  font-family:'Syne', sans-serif;
+  font-size:12px; font-weight:700;
+  color:var(--ink-2);
+  cursor:pointer; transition:all .2s;
+}
+.btn-back:hover { background:var(--sand-2); color:var(--ink); }
+.btn-back svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+
+/* posts panel */
+.posts-panel {
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:var(--sh);
+}
+.posts-head {
+  padding:16px 22px;
+  background:var(--sand);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.posts-head-title {
+  font-family:'Syne', sans-serif;
+  font-size:13px; font-weight:700; color:var(--ink);
+}
+
+/* post card */
+.post-item {
+  padding:20px 22px;
+  border-bottom:1px solid #f0ebe4;
+  transition:background .12s;
+  position:relative;
+}
+.post-item:last-child { border-bottom:none; }
+.post-item:hover { background:var(--sand); }
+
+.post-top { display:flex; align-items:flex-start; gap:14px; }
+.post-icon {
+  width:42px; height:42px;
+  border-radius:12px;
+  flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.post-icon svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.8; fill:none; }
+.picon-file { background:rgba(61,82,160,.1); color:var(--indigo); }
+.picon-text { background:rgba(43,122,111,.1); color:var(--teal); }
+
+.post-body { flex:1; min-width:0; }
+.post-title {
+  font-family:'Syne', sans-serif;
+  font-size:14px; font-weight:700;
+  color:var(--ink); line-height:1.4;
+}
+.post-desc {
+  font-size:13px; color:var(--ink-3);
+  margin-top:5px; line-height:1.6;
+  display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden;
+}
+
+.post-footer {
+  display:flex; align-items:center; gap:8px;
+  margin-top:12px; flex-wrap:wrap;
+}
+.pmeta {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; color:var(--ink-3);
+}
+.pmeta svg { width:11px; height:11px; stroke:currentColor; stroke-width:2; fill:none; }
+
+.file-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 12px;
+  background:var(--ink);
+  color:var(--white);
+  border-radius:8px;
+  font-family:'Syne', sans-serif;
+  font-size:11px; font-weight:700;
+  text-decoration:none;
+  transition:all .18s;
+  letter-spacing:.3px;
+}
+.file-btn:hover { background:var(--ink-2); transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,13,11,.2); }
+.file-btn svg { width:11px; height:11px; stroke:currentColor; stroke-width:2.2; fill:none; }
+.file-ext {
+  display:inline-flex;
+  padding:2px 6px;
+  background:rgba(255,255,255,.15);
+  border-radius:4px;
+  font-size:9px;
+}
+
+/* ════════════════════════════
+   EMPTY / LOADING
+════════════════════════════ */
+.empty-state {
+  text-align:center;
+  padding:70px 30px;
+  color:var(--ink-3);
+}
+.empty-state svg {
+  width:48px; height:48px;
+  stroke:var(--sand-3); stroke-width:1.3; fill:none;
+  margin:0 auto 16px; display:block;
+}
+.empty-state p { font-size:14px; line-height:1.7; }
+.empty-state span { display:block; font-size:12px; margin-top:4px; }
+
+.spinner {
+  width:28px; height:28px;
+  border:2.5px solid var(--sand-2);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+  margin:0 auto;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.loading-state { text-align:center; padding:60px 20px; }
+.loading-state p { font-size:13px; color:var(--ink-3); margin-top:14px; font-family:'Syne', sans-serif; }
+
+/* global init loading */
+.init-loading {
+  position:fixed; inset:0;
+  background:var(--cream);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:20px;
+  z-index:1000;
+  transition:opacity .4s;
+}
+.init-loading.hidden { opacity:0; pointer-events:none; }
+.init-logo {
+  font-family:'Playfair Display', serif;
+  font-size:52px; font-weight:900;
+  color:var(--ink);
+  letter-spacing:-3px;
+}
+.init-logo em { font-style:normal; color:var(--gold); }
+.init-bar {
+  width:120px; height:2px;
+  background:var(--sand-2);
+  border-radius:2px;
+  overflow:hidden;
+}
+.init-bar-fill {
+  height:100%;
+  background:var(--gold);
+  border-radius:2px;
+  animation:load-bar 1.5s ease-in-out infinite;
+}
+@keyframes load-bar {
+  0% { width:0; margin-left:0; }
+  50% { width:100%; margin-left:0; }
+  100% { width:0; margin-left:100%; }
+}
+
+/* ════════════════════════════
+   TOAST
+════════════════════════════ */
+.toast {
+  position:fixed; bottom:24px; right:24px;
+  padding:13px 20px;
+  border-radius:12px;
+  font-family:'Syne', sans-serif;
+  font-size:13px; font-weight:600;
+  box-shadow:var(--sh-lg);
+  z-index:2000;
+  animation:toastIn .25s ease;
+  display:flex; align-items:center; gap:10px;
+}
+.toast-ok    { background:var(--ink); color:var(--white); }
+.toast-error { background:var(--rust); color:var(--white); }
+@keyframes toastIn { from{opacity:0;transform:translateY(20px) scale(.95)} to{opacity:1;transform:none} }
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px) { .posts-layout{grid-template-columns:1fr;} .subj-card{position:static;} }
+@media(max-width:768px) { .sidebar{transform:translateX(-100%);} .main{margin-left:0;} .content{padding:20px 16px;} .dept-grid{grid-template-columns:1fr 1fr;} }
+@media(max-width:480px) { .dept-grid,.year-grid{grid-template-columns:1fr;} }
+
+/* stagger cards */
+.dept-card:nth-child(1) { animation-delay:.03s; }
+.dept-card:nth-child(2) { animation-delay:.06s; }
+.dept-card:nth-child(3) { animation-delay:.09s; }
+.dept-card:nth-child(4) { animation-delay:.12s; }
+.dept-card:nth-child(5) { animation-delay:.15s; }
+.dept-card:nth-child(6) { animation-delay:.18s; }
+</style>
+</head>
+<body>
+
+<!-- INIT LOADING -->
+<div class="init-loading" id="initLoading">
+  <div class="init-logo">y<em>p</em>u</div>
+  <div class="init-bar"><div class="init-bar-fill"></div></div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">y<em>p</em>u</div>
+    <div class="sb-tagline">Student Portal</div>
+  </div>
+
+  <div class="sb-trail">
+    <div class="sb-trail-label">Your Path</div>
+
+    <div class="trail-step active" id="ts-dept">
+      <div class="trail-dot"></div>
+      <div>
+        <div class="trail-name">Department</div>
+        <div class="trail-val" id="tv-dept">Choose department</div>
+      </div>
+    </div>
+    <div class="trail-connector"></div>
+    <div class="trail-step" id="ts-year">
+      <div class="trail-dot"></div>
+      <div>
+        <div class="trail-name">Year</div>
+        <div class="trail-val" id="tv-year">Choose year</div>
+      </div>
+    </div>
+    <div class="trail-connector"></div>
+    <div class="trail-step" id="ts-subj">
+      <div class="trail-dot"></div>
+      <div>
+        <div class="trail-name">Subject</div>
+        <div class="trail-val" id="tv-subj">Choose subject</div>
+      </div>
+    </div>
+    <div class="trail-connector"></div>
+    <div class="trail-step" id="ts-posts">
+      <div class="trail-dot"></div>
+      <div>
+        <div class="trail-name">Posts</div>
+        <div class="trail-val" id="tv-posts">View posts</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-footer">
+    <div class="sb-user-card">
+      <div class="av" id="sbAvatar">U</div>
+      <div>
+        <div class="sb-uname" id="sbName">Student</div>
+        <div class="sb-urole">Student Portal</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left" id="bcBar">
+      <button class="bc-btn current" id="bc-dept">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+        Departments
+      </button>
+      <span class="bc-sep" id="bc-s1" style="display:none">›</span>
+      <button class="bc-btn" id="bc-year" style="display:none"></button>
+      <span class="bc-sep" id="bc-s2" style="display:none">›</span>
+      <button class="bc-btn" id="bc-subj" style="display:none"></button>
+      <span class="bc-sep" id="bc-s3" style="display:none">›</span>
+      <button class="bc-btn" id="bc-posts" style="display:none"></button>
+    </div>
+    <div class="topbar-right">
+      <div class="top-search" id="globalSearch" style="display:none">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="subjSearchInput" placeholder="Search subjects…" oninput="filterSubjects()">
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- STEP 1: DEPARTMENTS -->
+    <div class="step-screen active" id="step-dept">
+      <div class="section-header">
+        <div class="section-eyebrow">Step 1 of 4</div>
+        <div class="section-title" id="deptTitle">Choose Your Department</div>
+        <div class="section-sub" id="deptSub">Select the department you're enrolled in</div>
+      </div>
+      <div class="dept-grid" id="deptGrid">
+        <div class="loading-state" style="grid-column:1/-1">
+          <div class="spinner"></div>
+          <p>Loading departments…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: YEARS -->
+    <div class="step-screen" id="step-year">
+      <div class="section-header">
+        <div class="section-eyebrow">Step 2 of 4</div>
+        <div class="section-title">Select Academic Year</div>
+        <div class="section-sub" id="yearSub"></div>
+      </div>
+      <div class="year-grid" id="yearGrid"></div>
+    </div>
+
+    <!-- STEP 3: SUBJECTS -->
+    <div class="step-screen" id="step-subj">
+      <div class="section-header">
+        <div class="section-eyebrow">Step 3 of 4</div>
+        <div class="section-title" id="subjTitle">Subjects</div>
+        <div class="section-sub" id="subjSub"></div>
+      </div>
+      <div class="subj-panel">
+        <div class="subj-panel-head">
+          <div class="subj-panel-title">All Subjects</div>
+          <div class="count-tag" id="subjCount">—</div>
+        </div>
+        <div id="subjRows"></div>
+      </div>
+    </div>
+
+    <!-- STEP 4: POSTS -->
+    <div class="step-screen" id="step-posts">
+      <div class="section-header" style="margin-bottom:20px">
+        <div class="section-eyebrow">Step 4 of 4</div>
+        <div class="section-title" id="postsTitle">Posts</div>
+      </div>
+      <div class="posts-layout">
+        <!-- Subject Info -->
+        <div class="subj-card">
+          <div class="subj-card-cover" id="scCover">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div class="subj-card-body" id="scBody"></div>
+          <button class="btn-back" onclick="goTo('subj')">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to Subjects
+          </button>
+        </div>
+        <!-- Posts -->
+        <div class="posts-panel">
+          <div class="posts-head">
+            <div class="posts-head-title">Published Posts</div>
+            <div class="count-tag" id="postsCount">—</div>
+          </div>
+          <div id="postsBody">
+            <div class="loading-state"><div class="spinner"></div><p>Loading…</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+const API   = 'http://127.0.0.1:8000/api';
+const token = () => localStorage.getItem('authToken');
+const me    = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+let allDepts    = [];
+let allSubjects = [];
+let allYears    = [];
+let postCache   = {};
+let selDept     = null;
+let selYear     = null;
+let selSubj     = null;
+
+/* ═══════════ INIT ═══════════ */
+document.addEventListener('DOMContentLoaded', async () => {
+  const u = me();
+  if (!token() || !u) { location.href = 'login.html'; return; }
+
+  // Fill sidebar user
+  document.getElementById('sbName').textContent   = u.name || 'Student';
+  document.getElementById('sbAvatar').textContent = (u.name||'U')[0].toUpperCase();
+  if (u.image) {
+    document.getElementById('sbAvatar').innerHTML =
+      `<img src="${resolveImage(u.image)}" onerror="this.parentElement.textContent='${(u.name||'U')[0].toUpperCase()}'">`;
+  }
+
+  // Update greeting
+  const hour  = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('deptTitle').textContent = `${greet}, ${(u.name||'Student').split(' ')[0]}`;
+  document.getElementById('deptSub').textContent   = 'Select your department to browse subjects and posts';
+
+  await Promise.all([loadDepts(), loadSubjects(), loadYears()]);
+
+  // Hide init loader
+  const loader = document.getElementById('initLoading');
+  loader.classList.add('hidden');
+  setTimeout(() => loader.style.display = 'none', 400);
+
+  renderDepts();
+});
+
+/* ═══════════ DATA LOADERS ═══════════ */
+async function loadDepts() {
+  try {
+    const r = await fetch(`${API}/departments`);
+    const d = await r.json();
+    allDepts = Array.isArray(d) ? d : (d.data || []);
+  } catch(e) {}
+}
+async function loadSubjects() {
+  try {
+    const r = await fetch(`${API}/subjects`, { headers:{ Authorization:`Bearer ${token()}` } });
+    const d = await r.json();
+    const raw = Array.isArray(d) ? d : (d.data || []);
+    const seen = new Set();
+    allSubjects = raw.filter(s => { if(seen.has(s.id)) return false; seen.add(s.id); return true; });
+  } catch(e) {}
+}
+async function loadYears() {
+  try {
+    const r = await fetch(`${API}/years`, { headers:{ Authorization:`Bearer ${token()}` } });
+    const d = await r.json();
+    allYears = Array.isArray(d) ? d : (d.data || []);
+  } catch(e) {}
+}
+
+/* ═══════════ NAVIGATION ═══════════ */
+const STEPS = ['dept','year','subj','posts'];
+
+function showStep(step) {
+  STEPS.forEach(s => {
+    document.getElementById(`step-${s}`).classList.toggle('active', s === step);
+  });
+
+  // Update sidebar trail
+  const idx = STEPS.indexOf(step);
+  STEPS.forEach((s, i) => {
+    const el = document.getElementById(`ts-${s}`);
+    el.classList.remove('active','done');
+    if (i < idx)  { el.classList.add('done'); el.onclick = () => goTo(s); }
+    if (i === idx) { el.classList.add('active'); el.onclick = null; }
+  });
+
+  // Search bar visibility
+  document.getElementById('globalSearch').style.display = step === 'subj' ? '' : 'none';
+
+  updateBreadcrumb(step);
+}
+
+function updateBreadcrumb(step) {
+  const idx = STEPS.indexOf(step);
+
+  // Dept
+  const bDept = document.getElementById('bc-dept');
+  bDept.className = idx > 0 ? 'bc-btn clickable' : 'bc-btn current';
+  bDept.onclick   = idx > 0 ? () => goTo('dept') : null;
+
+  // Year
+  show('bc-s1', idx >= 1);
+  show('bc-year', idx >= 1);
+  const bYear = document.getElementById('bc-year');
+  bYear.className = idx === 1 ? 'bc-btn current' : (idx > 1 ? 'bc-btn clickable' : 'bc-btn');
+  bYear.textContent = selDept?.name || 'Year';
+  bYear.onclick = idx > 1 ? () => goTo('year') : null;
+
+  // Subj
+  show('bc-s2', idx >= 2);
+  show('bc-subj', idx >= 2);
+  const bSubj = document.getElementById('bc-subj');
+  bSubj.className = idx === 2 ? 'bc-btn current' : (idx > 2 ? 'bc-btn clickable' : 'bc-btn');
+  bSubj.textContent = selYear?.name || 'Subjects';
+  bSubj.onclick = idx > 2 ? () => goTo('subj') : null;
+
+  // Posts
+  show('bc-s3', idx >= 3);
+  show('bc-posts', idx >= 3);
+  const bPosts = document.getElementById('bc-posts');
+  bPosts.className = 'bc-btn current';
+  bPosts.textContent = selSubj?.name || 'Posts';
+}
+
+function show(id, visible) {
+  document.getElementById(id).style.display = visible ? '' : 'none';
+}
+
+function goTo(step) {
+  if (step === 'dept') { selDept = null; selYear = null; selSubj = null; renderDepts(); showStep('dept'); }
+  if (step === 'year') { selYear = null; selSubj = null; renderYears(); showStep('year'); }
+  if (step === 'subj') { selSubj = null; renderSubjects(); showStep('subj'); }
+}
+
+/* ═══════════ STEP 1 — DEPARTMENTS ═══════════ */
+function renderDepts() {
+  const icons = [
+    `<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>`,
+    `<path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>`,
+    `<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>`,
+    `<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>`,
+    `<path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>`,
+    `<path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064"/>`,
+  ];
+
+  const grid = document.getElementById('deptGrid');
+  if (!allDepts.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg><p>No departments found.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = allDepts.map((d, i) => {
+    const cnt = allSubjects.filter(s =>
+      String(s.department_id) === String(d.id) || String(s.department?.id) === String(d.id)
+    ).length;
+    return `
+    <div class="dept-card" onclick="selectDept(${d.id}, '${esc(d.name)}')">
+      <div class="dept-card-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="dept-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${icons[i%icons.length]}</svg>
+      </div>
+      <div class="dept-card-name">${esc(d.name)}</div>
+      <div class="dept-card-count">${cnt} subject${cnt!==1?'s':''}</div>
+      <div class="dept-card-arrow">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectDept(id, name) {
+  selDept = { id, name };
+  document.getElementById('tv-dept').textContent = name;
+  renderYears();
+  showStep('year');
+}
+
+/* ═══════════ STEP 2 — YEARS ═══════════ */
+function renderYears() {
+  document.getElementById('yearSub').textContent = selDept?.name || '';
+
+  const deptSubjs = allSubjects.filter(s =>
+    String(s.department_id) === String(selDept.id) || String(s.department?.id) === String(selDept.id)
+  );
+  const yearMap = {};
+  deptSubjs.forEach(s => {
+    const yr = s.year;
+    if (!yr) return;
+    if (!yearMap[yr.id]) yearMap[yr.id] = { ...yr, count:0 };
+    yearMap[yr.id].count++;
+  });
+
+  const years = Object.values(yearMap).sort((a,b) => (a.name||'').localeCompare(b.name||''));
+  const ordinals = ['1st','2nd','3rd','4th','5th','6th','7th'];
+
+  const grid = document.getElementById('yearGrid');
+  if (!years.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><p>No years with subjects found for this department.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = years.map((y,i) => `
+    <div class="year-card" onclick="selectYear(${y.id}, '${esc(y.name)}')">
+      <div class="year-ordinal">${ordinals[i]||''}</div>
+      <div class="year-card-name">${esc(y.name)}</div>
+      <div class="year-card-sub">${y.count} subject${y.count!==1?'s':''}</div>
+      <div class="year-card-badge">${y.count}</div>
+    </div>`).join('');
+}
+
+function selectYear(id, name) {
+  selYear = { id, name };
+  document.getElementById('tv-year').textContent = name;
+  renderSubjects();
+  showStep('subj');
+}
+
+/* ═══════════ STEP 3 — SUBJECTS ═══════════ */
+function renderSubjects() {
+  document.getElementById('subjTitle').textContent = selYear?.name || 'Subjects';
+  document.getElementById('subjSub').textContent   = `${selDept?.name||''} · ${selYear?.name||''}`;
+  document.getElementById('subjSearchInput').value = '';
+  filterSubjects();
+}
+
+function filterSubjects() {
+  const q = document.getElementById('subjSearchInput').value.toLowerCase().trim();
+  const list = allSubjects.filter(s => {
+    const md = String(s.department_id)===String(selDept.id) || String(s.department?.id)===String(selDept.id);
+    const my = String(s.year_id)===String(selYear.id) || String(s.year?.id)===String(selYear.id);
+    const mq = !q || (s.name||'').toLowerCase().includes(q) || (s.doctor?.user?.name||'').toLowerCase().includes(q);
+    return md && my && mq;
+  });
+  document.getElementById('subjCount').textContent = `${list.length} subject${list.length!==1?'s':''}`;
+  renderSubjRows(list);
+}
+
+function renderSubjRows(list) {
+  const wrap = document.getElementById('subjRows');
+  if (!list.length) {
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p>No subjects found.</p><span>Try a different search term</span></div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(s => {
+    const img     = s.image ? resolveImage(s.image) : null;
+    const docName = s.doctor?.user?.name || '—';
+    const docImg  = s.doctor?.user?.image ? resolveImage(s.doctor.user.image) : null;
+    const docInit = (docName[0]||'D').toUpperCase();
+    const pCnt    = postCache[s.id]?.length ?? null;
+    return `
+    <div class="subj-row" onclick="selectSubject(${s.id})">
+      <div class="subj-thumb">
+        ${img ? `<img src="${img}" alt="${esc(s.name)}">` : `<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`}
+      </div>
+      <div class="subj-row-body">
+        <div class="subj-row-name">${esc(s.name)}</div>
+        <div class="subj-row-doc">
+          <div class="doc-av-xs">${docImg ? `<img src="${docImg}" onerror="this.parentElement.textContent='${docInit}'">` : docInit}</div>
+          <span class="subj-row-doc-name">Dr. ${esc(docName)}</span>
+        </div>
+      </div>
+      ${pCnt !== null
+        ? `<div class="posts-pill ${pCnt>0?'pill-has':'pill-none'}">${pCnt>0?pCnt+' post'+(pCnt!==1?'s':''):'No posts'}</div>`
+        : ''
+      }
+      <div class="row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>`;
+  }).join('');
+}
+
+function selectSubject(id) {
+  selSubj = allSubjects.find(s => s.id === id);
+  if (!selSubj) return;
+  document.getElementById('tv-subj').textContent = selSubj.name;
+
+  // Build info card
+  const img     = selSubj.image ? resolveImage(selSubj.image) : null;
+  const docName = selSubj.doctor?.user?.name || '—';
+  const deptN   = selSubj.department?.name || selDept?.name || '—';
+  const yearN   = selSubj.year?.name || selYear?.name || '—';
+
+  document.getElementById('scCover').innerHTML = img
+    ? `<img src="${img}" alt="${esc(selSubj.name)}">`
+    : `<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`;
+
+  document.getElementById('scBody').innerHTML = `
+    <div class="subj-card-name">${esc(selSubj.name)}</div>
+    <div class="meta-row">
+      <div class="meta-icon mi-purple"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+      <div><span class="meta-label">Doctor</span><span class="meta-val">Dr. ${esc(docName)}</span></div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-icon mi-teal"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg></div>
+      <div><span class="meta-label">Department</span><span class="meta-val">${esc(deptN)}</span></div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-icon mi-rust"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
+      <div><span class="meta-label">Year</span><span class="meta-val">${esc(yearN)}</span></div>
+    </div>`;
+
+  document.getElementById('postsTitle').textContent = selSubj.name;
+  document.getElementById('tv-posts').textContent   = selSubj.name;
+
+  showStep('posts');
+  loadPosts(id);
+}
+
+/* ═══════════ STEP 4 — POSTS ═══════════ */
+async function loadPosts(id) {
+  document.getElementById('postsCount').textContent = '—';
+  document.getElementById('postsBody').innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading posts…</p></div>`;
+
+  if (postCache[id] !== undefined) { renderPosts(postCache[id]); return; }
+  try {
+    const res  = await fetch(`${API}/subjects/${id}/posts`, { headers:{ Authorization:`Bearer ${token()}` } });
+    const data = await res.json();
+    const posts = Array.isArray(data) ? data : (data.data || []);
+    postCache[id] = posts;
+    renderPosts(posts);
+  } catch(e) {
+    document.getElementById('postsBody').innerHTML =
+      `<div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><p>Failed to load posts.</p></div>`;
+  }
+}
+
+function renderPosts(posts) {
+  const sorted = [...posts].sort((a,b) => new Date(b.created_at||0)-new Date(a.created_at||0));
+  document.getElementById('postsCount').textContent = `${sorted.length} post${sorted.length!==1?'s':''}`;
+
+  if (!sorted.length) {
+    document.getElementById('postsBody').innerHTML =
+      `<div class="empty-state"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg><p>No posts published yet.</p><span>Check back later</span></div>`;
+    return;
+  }
+
+  document.getElementById('postsBody').innerHTML = sorted.map(p => {
+    const hasFile = !!(p.file_url || p.file);
+    const fileUrl = p.file_url || (p.file ? `http://127.0.0.1:8000/storage/${p.file}` : null);
+    const ext     = fileUrl ? fileUrl.split('.').pop().toUpperCase().substring(0,4) : '';
+    const doc     = p.doctor?.user?.name || '—';
+    return `
+    <div class="post-item">
+      <div class="post-top">
+        <div class="post-icon ${hasFile?'picon-file':'picon-text'}">
+          ${hasFile
+            ? `<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>`
+            : `<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`
+          }
+        </div>
+        <div class="post-body">
+          <div class="post-title">${esc(p.title||'Untitled')}</div>
+          ${p.description ? `<div class="post-desc">${esc(p.description)}</div>` : ''}
+        </div>
+      </div>
+      <div class="post-footer">
+        <span class="pmeta">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          ${fmtDate(p.created_at)}
+        </span>
+        <span class="pmeta">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Dr. ${esc(doc)}
+        </span>
+        ${hasFile && fileUrl ? `
+        <a href="${fileUrl}" target="_blank" class="file-btn">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Download
+          ${ext ? `<span class="file-ext">${ext}</span>` : ''}
+        </a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════ AUTH ═══════════ */
+async function logout() {
+  try { await fetch(`${API}/logout`,{method:'POST',headers:{Authorization:`Bearer ${token()}`}}); } finally {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('currentUser');
+    location.href = 'login.html';
+  }
+}
+
+/* ═══════════ HELPERS ═══════════ */
+function resolveImage(img) {
+  if (!img) return null;
+  if (img.startsWith('http')) return img;
+  const c = img.replace(/^\/+/,'');
+  return `http://127.0.0.1:8000/${c.startsWith('storage/')?c:'storage/'+c}`;
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function esc(s) {
+  return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg,type='ok') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+</script>
+</body>
+</html>

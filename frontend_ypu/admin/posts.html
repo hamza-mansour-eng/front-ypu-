@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ypu — Posts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --beige:       #d4c5b9;
+            --beige-light: #ece4dc;
+            --beige-xl:    #f7f3ef;
+            --gold:        #c9a876;
+            --gold-dk:     #a87d45;
+            --white:       #ffffff;
+            --text:        #1e1e1e;
+            --text-2:      #5a5a5a;
+            --text-3:      #9a9a9a;
+            --border:      #e8e0d8;
+            --sh-sm:       0 2px 10px rgba(0,0,0,0.055);
+            --sh-md:       0 6px 22px rgba(0,0,0,0.09);
+            --sh-lg:       0 18px 48px rgba(0,0,0,0.13);
+            --c-post:      #3db98a;
+            --c-doctor:    #9b6fd4;
+            --c-subject:   #e8845a;
+            --sw: 268px;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font-family:'DM Sans', sans-serif; background:#f4f1ed; min-height:100vh; color:var(--text); }
+
+        /* ════════ SIDEBAR ════════ */
+        .sidebar { position:fixed; left:0; top:0; width:var(--sw); height:100vh; background:var(--white); border-right:1px solid var(--border); box-shadow:5px 0 30px rgba(0,0,0,0.06); display:flex; flex-direction:column; z-index:900; overflow-y:auto; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:var(--beige-light); border-radius:2px; }
+        .sb-brand { padding:28px 22px 24px; background:linear-gradient(140deg,#2d2520 0%,#4a3728 60%,#614832 100%); flex-shrink:0; }
+        .sb-logo { font-family:'Poppins',sans-serif; font-size:32px; font-weight:900; color:#fff; letter-spacing:-2px; line-height:1; }
+        .sb-logo span { color:var(--gold); }
+        .sb-sub { font-size:10.5px; font-weight:500; color:rgba(255,255,255,0.55); letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
+        .sb-section-label { padding:18px 22px 6px; font-size:9.5px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:var(--text-3); }
+        .sb-nav { list-style:none; padding:0 10px; }
+        .sb-link { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:9px; color:var(--text-2); text-decoration:none; font-size:13.5px; font-weight:500; transition:all .22s; margin-bottom:2px; cursor:pointer; }
+        .sb-link:hover { background:var(--beige-xl); color:var(--gold-dk); }
+        .sb-link.active { background:linear-gradient(110deg,rgba(201,168,118,.16) 0%,rgba(201,168,118,.06) 100%); color:var(--gold-dk); font-weight:600; box-shadow:inset 3px 0 0 var(--gold); }
+        .sb-link svg { width:17px; height:17px; stroke:currentColor; stroke-width:2; fill:none; flex-shrink:0; }
+        .sb-count { margin-left:auto; background:var(--beige-light); color:var(--text-2); font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; min-width:22px; text-align:center; }
+        .sb-link.active .sb-count { background:var(--gold); color:#fff; }
+        .sb-footer { margin-top:auto; padding:16px 14px; border-top:1px solid var(--border); }
+        .sb-user { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--beige-xl); border-radius:10px; margin-bottom:10px; }
+        .av { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--beige) 0%,var(--gold) 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex-shrink:0; overflow:hidden; }
+        .av img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+        .sb-uname { font-size:12.5px; font-weight:600; line-height:1.2; }
+        .sb-urole { font-size:10.5px; color:var(--text-3); margin-top:1px; }
+        .btn-logout { width:100%; padding:9px; background:linear-gradient(135deg,#e84545 0%,#c82222 100%); color:#fff; border:none; border-radius:8px; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; transition:all .22s; display:flex; align-items:center; justify-content:center; gap:6px; }
+        .btn-logout:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(232,69,69,.35); }
+        .btn-logout svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+
+        /* ════════ MAIN ════════ */
+        .main { margin-left:var(--sw); padding:32px 30px; min-height:100vh; }
+
+        .topbar { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+        .page-head h1 { font-family:'Poppins',sans-serif; font-size:26px; font-weight:800; letter-spacing:-0.8px; color:var(--text); line-height:1; }
+        .page-head p { font-size:13px; color:var(--text-3); margin-top:5px; }
+        .topbar-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+        .search-wrap { display:flex; align-items:center; gap:8px; background:var(--white); border:1.5px solid var(--border); border-radius:9px; padding:8px 13px; width:260px; transition:border-color .22s,box-shadow .22s; }
+        .search-wrap:focus-within { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,118,.13); }
+        .search-wrap svg { width:15px; height:15px; stroke:#b8b0a8; stroke-width:2; fill:none; flex-shrink:0; }
+        .search-wrap input { border:none; outline:none; flex:1; font-family:inherit; font-size:13px; color:var(--text); background:transparent; }
+        .search-wrap input::placeholder { color:#bbb; }
+
+        /* ── SUBJECT SELECTOR ── */
+        .subject-select-wrap {
+            display:flex; align-items:center; gap:8px;
+            background:var(--white); border:1.5px solid var(--border);
+            border-radius:9px; padding:8px 13px;
+            transition:border-color .22s;
+        }
+        .subject-select-wrap:focus-within { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,118,.13); }
+        .subject-select-wrap svg { width:15px; height:15px; stroke:#b8b0a8; stroke-width:2; fill:none; flex-shrink:0; }
+        .subject-select-wrap select { border:none; outline:none; font-family:inherit; font-size:13px; color:var(--text); background:transparent; cursor:pointer; min-width:180px; }
+
+        /* ── STAT ── */
+        .stat-single { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:22px 26px; box-shadow:var(--sh-sm); display:flex; align-items:center; gap:18px; margin-bottom:22px; max-width:300px; }
+        .stat-icon { width:52px; height:52px; border-radius:13px; background:linear-gradient(135deg,rgba(61,185,138,.15),rgba(61,185,138,.08)); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .stat-icon svg { width:24px; height:24px; stroke:var(--c-post); stroke-width:2; fill:none; }
+        .stat-num { font-family:'Poppins',sans-serif; font-size:30px; font-weight:800; color:var(--text); line-height:1; }
+        .stat-label { font-size:12px; color:var(--text-3); margin-top:3px; font-weight:500; }
+
+        /* ── SUBJECT CONTEXT BANNER ── */
+        .subject-banner {
+            background:var(--white); border:1px solid var(--border);
+            border-radius:12px; padding:14px 20px;
+            display:flex; align-items:center; gap:14px;
+            margin-bottom:22px; box-shadow:var(--sh-sm);
+        }
+        .subject-banner-icon {
+            width:42px; height:42px; border-radius:10px;
+            background:linear-gradient(135deg,rgba(232,132,90,.2),rgba(232,132,90,.08));
+            display:flex; align-items:center; justify-content:center; flex-shrink:0;
+        }
+        .subject-banner-icon svg { width:20px; height:20px; stroke:var(--c-subject); stroke-width:1.8; fill:none; }
+        .subject-banner-name { font-size:15px; font-weight:700; color:var(--text); }
+        .subject-banner-meta { font-size:12px; color:var(--text-3); margin-top:2px; }
+        .subject-banner-badges { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+
+        /* ── TABLE CARD ── */
+        .card { background:var(--white); border:1px solid var(--border); border-radius:14px; box-shadow:var(--sh-sm); overflow:hidden; }
+        .card-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:linear-gradient(to right,var(--beige-xl),#fff); }
+        .card-title { font-size:14px; font-weight:700; color:var(--text); }
+
+        .tscroll { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:13.5px; }
+        thead tr { background:var(--beige-xl); }
+        thead th { padding:11px 14px; text-align:left; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-3); white-space:nowrap; border-bottom:2px solid var(--border); }
+        tbody tr { border-bottom:1px solid #f0ebe5; transition:background .15s; }
+        tbody tr:last-child { border-bottom:none; }
+        tbody tr:hover { background:#fdf9f5; }
+        tbody td { padding:13px 14px; vertical-align:middle; }
+
+        /* ── POST TITLE CELL ── */
+        .post-cell { display:flex; align-items:center; gap:12px; }
+        .post-icon { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,rgba(61,185,138,.18),rgba(61,185,138,.07)); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .post-icon svg { width:18px; height:18px; stroke:var(--c-post); stroke-width:2; fill:none; }
+        .post-title { font-size:13.5px; font-weight:700; color:var(--text); }
+        .post-desc { font-size:11.5px; color:var(--text-3); margin-top:2px; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+        /* ── DOCTOR CELL ── */
+        .doc-cell { display:flex; align-items:center; gap:9px; }
+        .doc-av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,rgba(155,111,212,.25),rgba(155,111,212,.1)); display:flex; align-items:center; justify-content:center; color:var(--c-doctor); font-weight:700; font-size:12px; flex-shrink:0; overflow:hidden; }
+        .doc-av img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+
+        /* ── FILE BADGE ── */
+        .file-badge {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 10px; border-radius:20px;
+            background:rgba(61,185,138,.12); color:#1a8c60;
+            font-size:11.5px; font-weight:600;
+            text-decoration:none; transition:background .18s;
+            cursor:pointer; border:none; font-family:inherit;
+        }
+        .file-badge:hover { background:rgba(61,185,138,.22); }
+        .file-badge svg { width:12px; height:12px; stroke:currentColor; stroke-width:2; fill:none; }
+
+        .no-file { color:var(--text-3); font-size:12px; }
+
+        /* ── BADGES ── */
+        .dept-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; background:rgba(91,141,238,.1); color:#1a5dc8; font-size:11.5px; font-weight:600; }
+        .dept-badge svg { width:11px; height:11px; stroke:currentColor; stroke-width:2; fill:none; }
+        .year-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; background:rgba(155,111,212,.1); color:#6b3eb0; font-size:11.5px; font-weight:600; }
+        .year-badge svg { width:11px; height:11px; stroke:currentColor; stroke-width:2; fill:none; }
+
+        /* ── ACTION BUTTON (view only) ── */
+        .abtn { display:inline-flex; align-items:center; gap:3px; padding:5px 9px; border:none; border-radius:5px; font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; transition:all .18s; white-space:nowrap; }
+        .abtn svg { width:12px; height:12px; stroke:currentColor; stroke-width:2; fill:none; }
+        .abtn-view { background:rgba(201,168,118,.13); color:#9b6d2a; }
+        .abtn-view:hover { background:rgba(201,168,118,.26); transform:translateY(-1px); }
+
+        /* ── EMPTY / LOADING ── */
+        .empty-state { text-align:center; padding:52px 20px; color:var(--text-3); font-size:13px; }
+        .empty-state svg { width:40px; height:40px; stroke:var(--beige); stroke-width:1.5; fill:none; margin:0 auto 12px; display:block; }
+        .spinner { width:34px; height:34px; border:3px solid var(--beige-light); border-top-color:var(--gold); border-radius:50%; animation:spin .85s linear infinite; margin:0 auto 8px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* ════════ MODALS ════════ */
+        .overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center; z-index:1000; padding:20px; backdrop-filter:blur(3px); }
+        .overlay.show { display:flex; animation:fdin .22s ease; }
+        @keyframes fdin { from{opacity:0} to{opacity:1} }
+
+        .modal { background:var(--white); border-radius:16px; box-shadow:var(--sh-lg); width:100%; max-width:500px; animation:sup .26s ease; max-height:90vh; overflow-y:auto; }
+        @keyframes sup { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+        /* VIEW MODAL */
+        .view-banner { background:linear-gradient(140deg,#2d2520 0%,#614832 100%); padding:26px 24px 20px; text-align:center; border-radius:16px 16px 0 0; position:relative; }
+        .view-post-icon { width:60px; height:60px; border-radius:14px; background:rgba(61,185,138,.2); border:2px solid rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; box-shadow:0 4px 18px rgba(0,0,0,.22); }
+        .view-post-icon svg { width:26px; height:26px; stroke:#fff; stroke-width:1.8; fill:none; }
+        .view-ptitle { font-family:'Poppins',sans-serif; font-size:16px; font-weight:700; color:#fff; line-height:1.3; }
+        .view-psub { font-size:11.5px; color:rgba(255,255,255,.5); margin-top:3px; }
+        .view-close-btn { position:absolute; top:14px; right:14px; }
+        .xbtn { background:none; border:none; color:rgba(255,255,255,.7); font-size:20px; cursor:pointer; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:5px; transition:background .2s; }
+        .xbtn:hover { background:rgba(255,255,255,.12); color:#fff; }
+
+        .view-body { padding:20px 22px 24px; }
+        .view-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #f0ebe5; }
+        .view-row:last-child { border-bottom:none; }
+        .view-key { color:var(--text-3); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.5px; white-space:nowrap; padding-top:2px; }
+        .view-val { font-weight:600; color:var(--text); font-size:13px; text-align:right; }
+
+        /* Description box */
+        .desc-box { background:var(--beige-xl); border:1px solid var(--border); border-radius:8px; padding:12px 14px; font-size:13px; color:var(--text-2); line-height:1.7; font-weight:400; text-align:left; white-space:pre-wrap; word-break:break-word; }
+
+        /* File download button */
+        .file-dl-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; background:linear-gradient(135deg,rgba(61,185,138,.18),rgba(61,185,138,.1)); border:1px solid rgba(61,185,138,.3); border-radius:8px; color:#1a8c60; font-size:12px; font-weight:600; text-decoration:none; transition:all .2s; }
+        .file-dl-btn:hover { background:linear-gradient(135deg,rgba(61,185,138,.28),rgba(61,185,138,.18)); transform:translateY(-1px); }
+        .file-dl-btn svg { width:14px; height:14px; stroke:currentColor; stroke-width:2; fill:none; }
+
+        /* TOAST */
+        .toast { position:fixed; bottom:20px; right:22px; padding:12px 18px; border-radius:9px; box-shadow:var(--sh-md); font-size:13px; font-weight:600; color:#fff; z-index:2000; max-width:340px; animation:sup .25s ease; }
+        .toast-ok    { background:linear-gradient(135deg,#4caf50,#388e3c); }
+        .toast-error { background:linear-gradient(135deg,#e84545,#c82222); }
+
+        @media(max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .main { margin-left:0; padding:20px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+    <div class="sb-brand">
+        <div class="sb-logo">y<span>p</span>u</div>
+        <div class="sb-sub">Management Console</div>
+    </div>
+
+    <div class="sb-section-label">Navigation</div>
+    <ul class="sb-nav">
+        <li><a class="sb-link" href="dashboard.html"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Users</a></li>
+        <li><a class="sb-link" href="departments.html"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>Departments</a></li>
+        <li><a class="sb-link" href="coordinators.html"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Coordinators</a></li>
+        <li><a class="sb-link" href="doctors.html"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Doctors</a></li>
+        <li><a class="sb-link" href="years.html"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Years</a></li>
+        <li><a class="sb-link" href="subjects.html"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Subjects</a></li>
+        <li>
+            <a class="sb-link active" href="posts.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                Posts
+                <span class="sb-count" id="sc-posts">0</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="av" id="sbAvatar">A</div>
+            <div>
+                <div class="sb-uname" id="sbName">Admin</div>
+                <div class="sb-urole">System Administrator</div>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign Out
+        </button>
+    </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+    <div class="topbar">
+        <div class="page-head">
+            <h1>Posts</h1>
+            <p id="pageSubtitle">Select a subject to view its posts</p>
+        </div>
+        <div class="topbar-actions">
+            <!-- Subject selector -->
+            <div class="subject-select-wrap">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <select id="subjectSelect" onchange="onSubjectChange()">
+                    <option value="">— Select subject —</option>
+                </select>
+            </div>
+            <!-- Search -->
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Search posts…" oninput="renderTable()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat -->
+    <div class="stat-single">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        </div>
+        <div>
+            <div class="stat-num" id="st-total">—</div>
+            <div class="stat-label">Total Posts</div>
+        </div>
+    </div>
+
+    <!-- Subject context banner (shown after selection) -->
+    <div class="subject-banner" id="subjectBanner" style="display:none;">
+        <div class="subject-banner-icon">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <div>
+            <div class="subject-banner-name" id="bannerSubjName">—</div>
+            <div class="subject-banner-meta" id="bannerSubjMeta">—</div>
+        </div>
+        <div class="subject-banner-badges" id="bannerSubjBadges"></div>
+    </div>
+
+    <!-- Posts table -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title" id="cardTitle">Posts</span>
+        </div>
+        <div class="tscroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Doctor</th>
+                        <th>File</th>
+                        <th>Published</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                            Select a subject above to view its posts
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══ VIEW MODAL ═══ -->
+<div class="overlay" id="viewOverlay">
+    <div class="modal">
+        <div class="view-banner">
+            <button class="xbtn view-close-btn" onclick="closeView()">&#x2715;</button>
+            <div class="view-post-icon">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            </div>
+            <div class="view-ptitle" id="vPostTitle">—</div>
+            <div class="view-psub" id="vPostSub">Post</div>
+        </div>
+        <div class="view-body" id="vBody"></div>
+    </div>
+</div>
+
+<script>
+const API   = 'http://127.0.0.1:8000/api';
+const token = () => localStorage.getItem('authToken');
+const me    = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+let subjects       = [];
+let posts          = [];
+let selectedSubject = null;
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', async () => {
+    const u = me();
+    if (!token() || !u) { window.location.href = 'login.html'; return; }
+    document.getElementById('sbName').textContent   = u.name || 'Admin';
+    document.getElementById('sbAvatar').textContent = (u.name || 'A')[0].toUpperCase();
+    await loadSubjects();
+});
+
+/* ─── LOAD SUBJECTS (for the dropdown) ─── */
+async function loadSubjects() {
+    try {
+        const res = await fetch(`${API}/subjects`, {
+            headers: { 'Authorization': `Bearer ${token()}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        subjects = Array.isArray(data) ? data : (data.data || []);
+        populateSubjectSelect();
+    } catch (e) {
+        toast('Failed to load subjects: ' + e.message, 'error');
+    }
+}
+
+function populateSubjectSelect() {
+    const sel = document.getElementById('subjectSelect');
+    sel.innerHTML = '<option value="">— Select subject —</option>' +
+        subjects.map(s => {
+            const dept = s.department?.name ? ` (${s.department.name})` : '';
+            const yr   = s.year?.name       ? ` · ${s.year.name}`       : '';
+            return `<option value="${s.id}">${esc(s.name)}${yr}${dept}</option>`;
+        }).join('');
+}
+
+/* ─── ON SUBJECT CHANGE ─── */
+async function onSubjectChange() {
+    const id = document.getElementById('subjectSelect').value;
+    document.getElementById('searchInput').value = '';
+
+    if (!id) {
+        selectedSubject = null;
+        posts = [];
+        updateStats();
+        document.getElementById('subjectBanner').style.display = 'none';
+        document.getElementById('tableBody').innerHTML = `
+            <tr><td colspan="6" class="empty-state">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                Select a subject above to view its posts
+            </td></tr>`;
+        document.getElementById('pageSubtitle').textContent = 'Select a subject to view its posts';
+        return;
+    }
+
+    selectedSubject = subjects.find(s => s.id == id) || null;
+    showSubjectBanner();
+    await loadPosts(id);
+}
+
+function showSubjectBanner() {
+    if (!selectedSubject) return;
+    const s = selectedSubject;
+    document.getElementById('bannerSubjName').textContent = s.name;
+
+    const docName = s.doctor?.user?.name || '—';
+    document.getElementById('bannerSubjMeta').textContent = `Doctor: ${docName}`;
+
+    const badges = [];
+    if (s.year?.name) badges.push(`<span class="year-badge"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>${esc(s.year.name)}</span>`);
+    if (s.department?.name) badges.push(`<span class="dept-badge"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>${esc(s.department.name)}</span>`);
+
+    document.getElementById('bannerSubjBadges').innerHTML = badges.join('');
+    document.getElementById('subjectBanner').style.display = 'flex';
+}
+
+/* ─── LOAD POSTS ─── */
+async function loadPosts(subjectId) {
+    const body = document.getElementById('tableBody');
+    body.innerHTML = `<tr><td colspan="6" class="empty-state"><div class="spinner"></div><div>Loading posts…</div></td></tr>`;
+
+    try {
+        const res = await fetch(`${API}/subjects/${subjectId}/posts`, {
+            headers: { 'Authorization': `Bearer ${token()}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        posts = Array.isArray(data) ? data : (data.data || []);
+        updateStats();
+        renderTable();
+    } catch (e) {
+        toast('Failed to load posts: ' + e.message, 'error');
+        body.innerHTML = `<tr><td colspan="6" class="empty-state">Failed to load posts</td></tr>`;
+    }
+}
+
+/* ─── STATS ─── */
+function updateStats() {
+    document.getElementById('st-total').textContent    = posts.length;
+    document.getElementById('sc-posts').textContent    = posts.length;
+    const subjectName = selectedSubject?.name || '';
+    document.getElementById('pageSubtitle').textContent = subjectName
+        ? `${posts.length} post${posts.length !== 1 ? 's' : ''} in "${subjectName}"`
+        : `${posts.length} post${posts.length !== 1 ? 's' : ''}`;
+}
+
+/* ─── RENDER TABLE ─── */
+function renderTable() {
+    if (!selectedSubject) return;
+
+    const q    = document.getElementById('searchInput').value.toLowerCase();
+    const list = q
+        ? posts.filter(p =>
+            (p.title              || '').toLowerCase().includes(q) ||
+            (p.description        || '').toLowerCase().includes(q) ||
+            (p.doctor?.user?.name || '').toLowerCase().includes(q))
+        : [...posts];
+
+    const subjectName = selectedSubject?.name || 'Posts';
+    document.getElementById('cardTitle').textContent =
+        q ? `Results for "${q}"` : `${subjectName} — Posts`;
+
+    const body = document.getElementById('tableBody');
+
+    if (!list.length) {
+        body.innerHTML = `<tr><td colspan="6" class="empty-state">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            No posts found for this subject
+        </td></tr>`;
+        return;
+    }
+
+    body.innerHTML = list.map((p, i) => {
+        const title    = p.title || '—';
+        const desc     = p.description || '';
+        const docName  = p.doctor?.user?.name || '—';
+        const docInit  = docName[0]?.toUpperCase() || 'D';
+        const docImg   = p.doctor?.user?.image ? resolveImage(p.doctor.user.image) : null;
+        const fileUrl  = p.file_url || (p.file ? resolveImage(p.file) : null);
+        const fileExt  = fileUrl ? fileUrl.split('.').pop().toUpperCase() : null;
+
+        return `<tr>
+            <td style="color:var(--text-3);font-size:11.5px;font-weight:600">${i + 1}</td>
+            <td>
+                <div class="post-cell">
+                    <div class="post-icon">
+                        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                    </div>
+                    <div>
+                        <div class="post-title">${esc(title)}</div>
+                        ${desc ? `<div class="post-desc">${esc(desc)}</div>` : ''}
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="doc-cell">
+                    <div class="doc-av">
+                        ${docImg ? `<img src="${docImg}" alt="${esc(docName)}" onerror="this.parentElement.textContent='${docInit}'">` : docInit}
+                    </div>
+                    <span style="font-size:13px;font-weight:500">${esc(docName)}</span>
+                </div>
+            </td>
+            <td>
+                ${fileUrl
+                    ? `<a href="${fileUrl}" target="_blank" class="file-badge">
+                        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        ${fileExt || 'File'}
+                    </a>`
+                    : `<span class="no-file">— No file —</span>`
+                }
+            </td>
+            <td style="color:var(--text-3);font-size:12px">${fmtDate(p.created_at)}</td>
+            <td>
+                <button class="abtn abtn-view" onclick="openView(${p.id})">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    View
+                </button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+/* ─── VIEW MODAL ─── */
+function openView(id) {
+    const p = posts.find(x => x.id == id);
+    if (!p) return;
+
+    const title   = p.title || '—';
+    const docName = p.doctor?.user?.name || '—';
+    const docInit = docName[0]?.toUpperCase() || 'D';
+    const docImg  = p.doctor?.user?.image ? resolveImage(p.doctor.user.image) : null;
+    const fileUrl = p.file_url || (p.file ? resolveImage(p.file) : null);
+    const fileExt = fileUrl ? fileUrl.split('.').pop().toUpperCase() : null;
+
+    document.getElementById('vPostTitle').textContent = title;
+    document.getElementById('vPostSub').textContent   = selectedSubject?.name || 'Post';
+
+    document.getElementById('vBody').innerHTML = `
+        <div class="view-row">
+            <span class="view-key">ID</span>
+            <span class="view-val" style="color:var(--text-3)">#${p.id}</span>
+        </div>
+        <div class="view-row">
+            <span class="view-key">Title</span>
+            <span class="view-val">${esc(title)}</span>
+        </div>
+        <div class="view-row">
+            <span class="view-key">Doctor</span>
+            <span class="view-val">
+                <div class="doc-cell" style="justify-content:flex-end">
+                    <div class="doc-av">
+                        ${docImg ? `<img src="${docImg}" alt="${esc(docName)}" onerror="this.parentElement.textContent='${docInit}'">` : docInit}
+                    </div>
+                    ${esc(docName)}
+                </div>
+            </span>
+        </div>
+        ${p.description ? `
+        <div class="view-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
+            <span class="view-key">Description</span>
+            <div class="desc-box">${esc(p.description)}</div>
+        </div>` : ''}
+        <div class="view-row">
+            <span class="view-key">File</span>
+            <span class="view-val">
+                ${fileUrl
+                    ? `<a href="${fileUrl}" target="_blank" class="file-dl-btn">
+                        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Download ${fileExt || 'File'}
+                    </a>`
+                    : `<span style="color:var(--text-3);font-weight:400">No file attached</span>`
+                }
+            </span>
+        </div>
+        <div class="view-row">
+            <span class="view-key">Published</span>
+            <span class="view-val">${fmtDate(p.created_at)}</span>
+        </div>
+        ${p.updated_at && p.updated_at !== p.created_at ? `
+        <div class="view-row">
+            <span class="view-key">Last Updated</span>
+            <span class="view-val">${fmtDate(p.updated_at)}</span>
+        </div>` : ''}
+    `;
+
+    document.getElementById('viewOverlay').classList.add('show');
+}
+
+function closeView() { document.getElementById('viewOverlay').classList.remove('show'); }
+
+/* ─── LOGOUT ─── */
+async function logout() {
+    try {
+        await fetch(`${API}/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token()}` }
+        });
+    } finally {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('currentUser');
+        window.location.href = 'login.html';
+    }
+}
+
+/* ─── HELPERS ─── */
+function resolveImage(img) {
+    if (!img) return null;
+    if (img.startsWith('http')) return img;
+    const clean = img.replace(/^\/+/, '');
+    return `http://127.0.0.1:8000/${clean.startsWith('storage/') ? clean : 'storage/' + clean}`;
+}
+
+function fmtDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+document.getElementById('viewOverlay').addEventListener('click', e => {
+    if (e.target.id === 'viewOverlay') closeView();
+});
+</script>
+</body>
+</html>

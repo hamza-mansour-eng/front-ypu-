@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ypu — Departments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --beige:       #d4c5b9;
+            --beige-light: #ece4dc;
+            --beige-xl:    #f7f3ef;
+            --gold:        #c9a876;
+            --gold-dk:     #a87d45;
+            --white:       #ffffff;
+            --text:        #1e1e1e;
+            --text-2:      #5a5a5a;
+            --text-3:      #9a9a9a;
+            --border:      #e8e0d8;
+            --sh-sm:       0 2px 10px rgba(0,0,0,0.055);
+            --sh-md:       0 6px 22px rgba(0,0,0,0.09);
+            --sh-lg:       0 18px 48px rgba(0,0,0,0.13);
+            --c-dept:      #5b8dee;
+            --c-danger:    #e84545;
+            --sw: 268px;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+
+        body {
+            font-family:'DM Sans', sans-serif;
+            background: #f4f1ed;
+            min-height:100vh;
+            color:var(--text);
+        }
+
+        /* ════════ SIDEBAR ════════ */
+        .sidebar {
+            position:fixed; left:0; top:0;
+            width:var(--sw); height:100vh;
+            background:var(--white);
+            border-right:1px solid var(--border);
+            box-shadow: 5px 0 30px rgba(0,0,0,0.06);
+            display:flex; flex-direction:column;
+            z-index:900; overflow-y:auto;
+        }
+
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:var(--beige-light); border-radius:2px; }
+
+        .sb-brand {
+            padding:28px 22px 24px;
+            background:linear-gradient(140deg, #2d2520 0%, #4a3728 60%, #614832 100%);
+            flex-shrink:0;
+        }
+
+        .sb-logo {
+            font-family:'Poppins', sans-serif;
+            font-size:32px; font-weight:900;
+            color:#fff; letter-spacing:-2px;
+            line-height:1;
+        }
+
+        .sb-logo span { color:var(--gold); }
+
+        .sb-sub {
+            font-size:10.5px; font-weight:500;
+            color:rgba(255,255,255,0.55);
+            letter-spacing:2px; text-transform:uppercase;
+            margin-top:6px;
+        }
+
+        .sb-section-label {
+            padding:18px 22px 6px;
+            font-size:9.5px; font-weight:700;
+            letter-spacing:1.8px; text-transform:uppercase;
+            color:var(--text-3);
+        }
+
+        .sb-nav { list-style:none; padding:0 10px; }
+
+        .sb-link {
+            display:flex; align-items:center; gap:10px;
+            padding:11px 14px;
+            border-radius:9px;
+            color:var(--text-2);
+            text-decoration:none;
+            font-size:13.5px; font-weight:500;
+            transition:all .22s;
+            margin-bottom:2px;
+            cursor:pointer;
+        }
+
+        .sb-link:hover { background:var(--beige-xl); color:var(--gold-dk); }
+
+        .sb-link.active {
+            background:linear-gradient(110deg, rgba(201,168,118,.16) 0%, rgba(201,168,118,.06) 100%);
+            color:var(--gold-dk);
+            font-weight:600;
+            box-shadow:inset 3px 0 0 var(--gold);
+        }
+
+        .sb-link svg { width:17px; height:17px; stroke:currentColor; stroke-width:2; fill:none; flex-shrink:0; }
+
+        .sb-count {
+            margin-left:auto;
+            background:var(--beige-light);
+            color:var(--text-2);
+            font-size:10px; font-weight:700;
+            padding:2px 7px; border-radius:20px;
+            min-width:22px; text-align:center;
+        }
+
+        .sb-link.active .sb-count { background:var(--gold); color:#fff; }
+
+        .sb-divider { height:1px; background:var(--border); margin:10px 10px; }
+
+        .sb-footer {
+            margin-top:auto;
+            padding:16px 14px;
+            border-top:1px solid var(--border);
+        }
+
+        .sb-user {
+            display:flex; align-items:center; gap:10px;
+            padding:10px 12px;
+            background:var(--beige-xl);
+            border-radius:10px;
+            margin-bottom:10px;
+        }
+
+        .av {
+            width:36px; height:36px; border-radius:50%;
+            background:linear-gradient(135deg, var(--beige) 0%, var(--gold) 100%);
+            display:flex; align-items:center; justify-content:center;
+            color:#fff; font-weight:700; font-size:14px;
+            flex-shrink:0; overflow:hidden;
+        }
+
+        .av img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+        .sb-uname { font-size:12.5px; font-weight:600; line-height:1.2; }
+        .sb-urole { font-size:10.5px; color:var(--text-3); margin-top:1px; }
+
+        .btn-logout {
+            width:100%; padding:9px;
+            background:linear-gradient(135deg, #e84545 0%, #c82222 100%);
+            color:#fff; border:none; border-radius:8px;
+            font-family:inherit; font-size:12px; font-weight:600;
+            cursor:pointer; transition:all .22s;
+            display:flex; align-items:center; justify-content:center; gap:6px;
+        }
+
+        .btn-logout:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(232,69,69,.35); }
+        .btn-logout svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+
+        /* ════════ MAIN ════════ */
+        .main { margin-left:var(--sw); padding:32px 30px; min-height:100vh; }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            display:flex; align-items:flex-start; justify-content:space-between;
+            flex-wrap:wrap; gap:16px;
+            margin-bottom:24px;
+        }
+
+        .page-head h1 {
+            font-family:'Poppins', sans-serif;
+            font-size:26px; font-weight:800;
+            letter-spacing:-0.8px; color:var(--text);
+            line-height:1;
+        }
+
+        .page-head p { font-size:13px; color:var(--text-3); margin-top:5px; }
+
+        .topbar-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+        .search-wrap {
+            display:flex; align-items:center; gap:8px;
+            background:var(--white);
+            border:1.5px solid var(--border);
+            border-radius:9px;
+            padding:8px 13px;
+            width:240px;
+            transition:border-color .22s, box-shadow .22s;
+        }
+
+        .search-wrap:focus-within {
+            border-color:var(--gold);
+            box-shadow:0 0 0 3px rgba(201,168,118,.13);
+        }
+
+        .search-wrap svg { width:15px; height:15px; stroke:#b8b0a8; stroke-width:2; fill:none; flex-shrink:0; }
+        .search-wrap input { border:none; outline:none; flex:1; font-family:inherit; font-size:13px; color:var(--text); background:transparent; }
+        .search-wrap input::placeholder { color:#bbb; }
+
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 17px; border:none; border-radius:8px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:all .22s; white-space:nowrap; }
+        .btn svg { width:14px; height:14px; stroke:currentColor; stroke-width:2.5; fill:none; }
+        .btn-gold { background:linear-gradient(135deg, #d4b882 0%, var(--gold) 100%); color:#fff; box-shadow:0 2px 10px rgba(201,168,118,.3); }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(201,168,118,.4); }
+
+        /* ── STAT CARD ── */
+        .stat-single {
+            background:var(--white);
+            border:1px solid var(--border);
+            border-radius:14px;
+            padding:22px 26px;
+            box-shadow:var(--sh-sm);
+            display:flex; align-items:center; gap:18px;
+            margin-bottom:22px;
+            max-width:300px;
+        }
+
+        .stat-icon {
+            width:52px; height:52px; border-radius:13px;
+            background:linear-gradient(135deg, rgba(91,141,238,.15), rgba(91,141,238,.08));
+            display:flex; align-items:center; justify-content:center;
+            flex-shrink:0;
+        }
+
+        .stat-icon svg { width:24px; height:24px; stroke:var(--c-dept); stroke-width:2; fill:none; }
+
+        .stat-num {
+            font-family:'Poppins', sans-serif;
+            font-size:30px; font-weight:800;
+            color:var(--text); line-height:1;
+        }
+
+        .stat-label { font-size:12px; color:var(--text-3); margin-top:3px; font-weight:500; }
+
+        /* ── DEPT GRID ── */
+        .dept-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+            gap:14px;
+            margin-bottom:30px;
+        }
+
+        .dept-card {
+            background:var(--white);
+            border:1px solid var(--border);
+            border-radius:14px;
+            padding:20px 22px;
+            box-shadow:var(--sh-sm);
+            transition:transform .2s, box-shadow .2s, border-color .2s;
+            display:flex; align-items:center; justify-content:space-between;
+            gap:12px;
+            animation:cardIn .3s ease both;
+        }
+
+        @keyframes cardIn {
+            from { opacity:0; transform:translateY(12px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .dept-card:hover {
+            transform:translateY(-3px);
+            box-shadow:var(--sh-md);
+            border-color:rgba(91,141,238,.3);
+        }
+
+        .dept-left { display:flex; align-items:center; gap:14px; flex:1; min-width:0; }
+
+        .dept-icon {
+            width:42px; height:42px; border-radius:11px;
+            background:linear-gradient(135deg, rgba(91,141,238,.15), rgba(91,141,238,.06));
+            display:flex; align-items:center; justify-content:center;
+            flex-shrink:0;
+            font-size:18px;
+        }
+
+        .dept-info { min-width:0; }
+
+        .dept-name {
+            font-size:14.5px; font-weight:700;
+            color:var(--text);
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+
+        .dept-meta { font-size:11.5px; color:var(--text-3); margin-top:2px; }
+
+        .dept-actions { display:flex; gap:5px; flex-shrink:0; }
+
+        .abtn {
+            display:inline-flex; align-items:center; gap:3px;
+            padding:5px 9px; border:none; border-radius:5px;
+            font-family:inherit; font-size:11px; font-weight:600;
+            cursor:pointer; transition:all .18s; white-space:nowrap;
+        }
+
+        .abtn svg { width:12px; height:12px; stroke:currentColor; stroke-width:2; fill:none; }
+        .abtn-view   { background:rgba(201,168,118,.13); color:#9b6d2a; }
+        .abtn-view:hover { background:rgba(201,168,118,.26); transform:translateY(-1px); }
+        .abtn-edit   { background:rgba(60,166,224,.13); color:#1a7db0; }
+        .abtn-edit:hover { background:rgba(60,166,224,.26); transform:translateY(-1px); }
+        .abtn-delete { background:rgba(232,69,69,.12); color:#c82222; }
+        .abtn-delete:hover { background:rgba(232,69,69,.24); transform:translateY(-1px); }
+
+        /* ── VIEW MODAL ── */
+        .view-modal { max-width:400px; }
+
+        .view-banner {
+            background:linear-gradient(140deg, #2d2520 0%, #614832 100%);
+            padding:28px 24px 22px;
+            text-align:center;
+            border-radius:16px 16px 0 0;
+            position:relative;
+        }
+
+        .view-av-dept {
+            width:64px; height:64px; border-radius:16px;
+            background:linear-gradient(135deg, rgba(91,141,238,.25), rgba(91,141,238,.12));
+            border:2px solid rgba(255,255,255,.18);
+            display:flex; align-items:center; justify-content:center;
+            margin:0 auto 12px;
+            box-shadow:0 4px 18px rgba(0,0,0,.22);
+        }
+
+        .view-av-dept svg { width:28px; height:28px; stroke:#fff; stroke-width:1.8; fill:none; }
+        .view-dept-name { font-family:'Poppins',sans-serif; font-size:17px; font-weight:700; color:#fff; }
+        .view-dept-sub  { font-size:11.5px; color:rgba(255,255,255,.5); margin-top:3px; }
+        .view-close-btn { position:absolute; top:14px; right:14px; }
+
+        .view-body { padding:18px 22px 22px; }
+
+        .view-row {
+            display:flex; align-items:center; justify-content:space-between;
+            padding:9px 0; border-bottom:1px solid #f0ebe5;
+        }
+
+        .view-row:last-child { border-bottom:none; }
+        .view-key { color:var(--text-3); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+        .view-val { font-weight:600; color:var(--text); font-size:13px; }
+
+        /* ── TABLE CARD (fallback / list view) ── */
+        .card {
+            background:var(--white);
+            border:1px solid var(--border);
+            border-radius:14px;
+            box-shadow:var(--sh-sm);
+            overflow:hidden;
+        }
+
+        .card-header {
+            padding:14px 20px;
+            border-bottom:1px solid var(--border);
+            display:flex; align-items:center; justify-content:space-between;
+            flex-wrap:wrap; gap:10px;
+            background:linear-gradient(to right, var(--beige-xl), #fff);
+        }
+
+        .card-title { font-size:14px; font-weight:700; color:var(--text); }
+
+        .view-toggle { display:flex; gap:4px; }
+
+        .vtbtn {
+            width:32px; height:32px;
+            display:flex; align-items:center; justify-content:center;
+            border:1.5px solid var(--border); border-radius:7px;
+            background:transparent; cursor:pointer; transition:all .2s;
+            color:var(--text-3);
+        }
+
+        .vtbtn svg { width:15px; height:15px; stroke:currentColor; stroke-width:2; fill:none; }
+        .vtbtn:hover, .vtbtn.active { background:var(--gold); border-color:var(--gold); color:#fff; }
+
+        .tscroll { overflow-x:auto; }
+
+        table { width:100%; border-collapse:collapse; font-size:13.5px; }
+
+        thead tr { background:var(--beige-xl); }
+
+        thead th {
+            padding:11px 14px;
+            text-align:left;
+            font-size:10px; font-weight:700;
+            text-transform:uppercase; letter-spacing:.8px;
+            color:var(--text-3); white-space:nowrap;
+            border-bottom:2px solid var(--border);
+        }
+
+        tbody tr { border-bottom:1px solid #f0ebe5; transition:background .15s; }
+        tbody tr:last-child { border-bottom:none; }
+        tbody tr:hover { background:#fdf9f5; }
+        tbody td { padding:13px 14px; vertical-align:middle; }
+
+        /* ── EMPTY / LOADING ── */
+        .empty-state { text-align:center; padding:52px 20px; color:var(--text-3); font-size:13px; }
+        .spinner { width:34px; height:34px; border:3px solid var(--beige-light); border-top-color:var(--gold); border-radius:50%; animation:spin .85s linear infinite; margin:0 auto 8px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* ════════ MODAL ════════ */
+        .overlay {
+            position:fixed; inset:0;
+            background:rgba(0,0,0,.4);
+            display:none; align-items:center; justify-content:center;
+            z-index:1000; padding:20px;
+            backdrop-filter:blur(3px);
+        }
+
+        .overlay.show { display:flex; animation:fdin .22s ease; }
+        @keyframes fdin { from{opacity:0} to{opacity:1} }
+
+        .modal {
+            background:var(--white); border-radius:16px;
+            box-shadow:var(--sh-lg);
+            width:100%; max-width:440px;
+            animation:sup .26s ease;
+        }
+
+        @keyframes sup { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+        .modal-hd {
+            padding:22px 24px;
+            background:linear-gradient(140deg, #2d2520 0%, #614832 100%);
+            display:flex; align-items:center; justify-content:space-between;
+            border-radius:16px 16px 0 0;
+        }
+
+        .modal-hd h3 { font-family:'Poppins',sans-serif; font-size:17px; font-weight:700; color:#fff; margin:0; }
+
+        .xbtn { background:none; border:none; color:rgba(255,255,255,.7); font-size:20px; cursor:pointer; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:5px; transition:background .2s; }
+        .xbtn:hover { background:rgba(255,255,255,.12); color:#fff; }
+
+        .modal-bd { padding:24px; }
+
+        .fg { margin-bottom:16px; }
+        .fg label { display:block; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--text-2); margin-bottom:6px; }
+        .fg input {
+            width:100%; padding:11px 13px;
+            border:1.5px solid var(--border); border-radius:8px;
+            font-family:inherit; font-size:14px; color:var(--text);
+            background:var(--white); transition:border-color .22s, box-shadow .22s;
+        }
+        .fg input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,118,.12); }
+        .fg .hint { font-size:11px; color:var(--text-3); margin-top:5px; }
+
+        .modal-ft { padding:16px 24px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; }
+        .mbtn { padding:9px 18px; border:none; border-radius:7px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:all .22s; }
+        .mbtn-submit { background:linear-gradient(135deg, #d4b882, var(--gold)); color:#fff; }
+        .mbtn-submit:hover { transform:translateY(-1px); box-shadow:var(--sh-md); }
+        .mbtn-cancel { background:var(--beige-xl); color:var(--text-2); }
+        .mbtn-cancel:hover { background:var(--beige-light); }
+
+        /* ── DELETE CONFIRM MODAL ── */
+        .del-modal { max-width:380px; }
+
+        .del-icon {
+            width:52px; height:52px; border-radius:50%;
+            background:rgba(232,69,69,.1);
+            display:flex; align-items:center; justify-content:center;
+            margin:0 auto 14px;
+        }
+
+        .del-icon svg { width:24px; height:24px; stroke:#e84545; stroke-width:2; fill:none; }
+
+        /* ── TOAST ── */
+        .toast {
+            position:fixed; bottom:20px; right:22px;
+            padding:12px 18px;
+            border-radius:9px; box-shadow:var(--sh-md);
+            font-size:13px; font-weight:600; color:#fff;
+            z-index:2000; max-width:340px;
+            animation:sup .25s ease;
+        }
+
+        .toast-ok    { background:linear-gradient(135deg, #4caf50, #388e3c); }
+        .toast-error { background:linear-gradient(135deg, #e84545, #c82222); }
+
+        /* ── DEPT EMOJI MAP ── */
+        /* assigned in JS */
+
+        @media(max-width:900px) { .dept-grid { grid-template-columns: 1fr 1fr; } }
+        @media(max-width:768px) {
+            .sidebar { transform:translateX(-100%); transition:transform .3s; }
+            .sidebar.open { transform:translateX(0); }
+            .main { margin-left:0; padding:20px 14px; }
+            .dept-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+    <div class="sb-brand">
+        <div class="sb-logo">y<span>p</span>u</div>
+        <div class="sb-sub">Management Console</div>
+    </div>
+
+    <div class="sb-section-label">Navigation</div>
+    <ul class="sb-nav">
+        <li>
+            <a class="sb-link" href="dashboard.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                Users
+            </a>
+        </li>
+        <li>
+            <a class="sb-link active" href="departments.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                Departments
+                <span class="sb-count" id="sc-dept">0</span>
+            </a>
+        </li>
+           <li>
+            <a class="sb-link " href="coordinators.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                Coordinators
+                <span class="sb-count" id="sc-coord">0</span>
+            </a>
+        </li>
+         <li>
+                <a class="sb-link " href="doctors.html">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Doctors
+                    <span class="sb-count" id="sc-doctors">0</span>
+                </a>
+            </li>
+                <li>
+            <a class="sb-link " href="years.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                Years
+                <span class="sb-count" id="sc-years">0</span>
+            </a>
+        </li>
+          <li>
+            <a class="sb-link " href="subjects.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Subjects
+                <span class="sb-count" id="sc-subjects">0</span>
+            </a>
+        </li>
+           <li>
+            <a class="sb-link " href="posts.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                Posts
+                <span class="sb-count" id="sc-posts">0</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="av" id="sbAvatar">A</div>
+            <div>
+                <div class="sb-uname" id="sbName">Admin</div>
+                <div class="sb-urole">System Administrator</div>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign Out
+        </button>
+    </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="page-head">
+            <h1>Departments</h1>
+            <p id="pageSubtitle">Loading…</p>
+        </div>
+        <div class="topbar-actions">
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Search departments…" oninput="renderView()">
+            </div>
+            <button class="btn btn-gold" onclick="openAdd()">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Department
+            </button>
+        </div>
+    </div>
+
+    <!-- STAT -->
+    <div class="stat-single">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <div>
+            <div class="stat-num" id="st-total">—</div>
+            <div class="stat-label">Total Departments</div>
+        </div>
+    </div>
+
+    <!-- CARD — list only -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title" id="cardTitle">All Departments</span>
+        </div>
+
+        <div class="tscroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Department Name</th>
+                        <th>Created</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="5" class="empty-state"><div class="spinner"></div><div>Loading departments…</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══ VIEW MODAL ═══ -->
+<div class="overlay" id="viewOverlay">
+    <div class="modal view-modal">
+        <div class="view-banner">
+            <button class="xbtn view-close-btn" onclick="closeView()">&#x2715;</button>
+            <div class="view-av-dept">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div class="view-dept-name" id="vDeptName">—</div>
+            <div class="view-dept-sub">Department</div>
+        </div>
+        <div class="view-body" id="vBody"></div>
+    </div>
+</div>
+
+<!-- ═══ ADD / EDIT MODAL ═══ -->
+<div class="overlay" id="formOverlay">
+    <div class="modal">
+        <div class="modal-hd">
+            <h3 id="modalTitle">Add Department</h3>
+            <button class="xbtn" onclick="closeForm()">&#x2715;</button>
+        </div>
+        <div class="modal-bd">
+            <div class="fg">
+                <label>Department Name</label>
+                <input type="text" id="fName" placeholder="e.g. Cardiology, Pediatrics…">
+                <div class="hint">Must be unique · 2–100 characters</div>
+            </div>
+        </div>
+        <div class="modal-ft">
+            <button class="mbtn mbtn-cancel" onclick="closeForm()">Cancel</button>
+            <button class="mbtn mbtn-submit" onclick="submitForm()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ DELETE CONFIRM MODAL ═══ -->
+<div class="overlay" id="delOverlay">
+    <div class="modal del-modal">
+        <div class="modal-hd">
+            <h3>Delete Department</h3>
+            <button class="xbtn" onclick="closeDel()">&#x2715;</button>
+        </div>
+        <div class="modal-bd" style="text-align:center;padding:28px 24px 20px;">
+            <div class="del-icon">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4h4v2"/></svg>
+            </div>
+            <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px;">Are you sure?</div>
+            <div style="font-size:13px;color:var(--text-2);">
+                You are about to delete <strong id="delName">this department</strong>.<br>
+                This action <strong>cannot be undone</strong>.
+            </div>
+        </div>
+        <div class="modal-ft" style="justify-content:center;gap:10px;">
+            <button class="mbtn mbtn-cancel" style="padding:9px 24px;" onclick="closeDel()">Cancel</button>
+            <button class="mbtn" style="background:linear-gradient(135deg,#e84545,#c82222);color:#fff;padding:9px 24px;" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API      = 'http://127.0.0.1:8000/api';
+const token    = () => localStorage.getItem('authToken');
+const me       = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+let departments = [];
+let editId      = null;
+let deleteId    = null;
+
+// SVG icon — same building icon for all departments, consistent with design
+function deptSVG() {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--c-dept)"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`;
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+    const u = me();
+    if (!token() || !u) { window.location.href = 'login.html'; return; }
+    document.getElementById('sbName').textContent   = u.name || 'Admin';
+    document.getElementById('sbAvatar').textContent = (u.name || 'A')[0].toUpperCase();
+    loadDepartments();
+});
+
+/* ─── LOAD ─── */
+async function loadDepartments() {
+    try {
+        const res = await fetch(`${API}/departments`, {
+            headers: { 'Authorization': `Bearer ${token()}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        departments = data.data || data || [];
+        updateStats();
+        renderView();
+    } catch (e) {
+        console.error(e);
+        toast('Failed to load departments: ' + e.message, 'error');
+        renderView();
+    }
+}
+
+/* ─── STATS ─── */
+function updateStats() {
+    document.getElementById('st-total').textContent = departments.length;
+    document.getElementById('sc-dept').textContent  = departments.length;
+    document.getElementById('pageSubtitle').textContent =
+        `${departments.length} department${departments.length !== 1 ? 's' : ''} registered`;
+}
+
+/* ─── RENDER ─── */
+function renderView() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    let list = q
+        ? departments.filter(d => d.name.toLowerCase().includes(q))
+        : [...departments];
+
+    document.getElementById('cardTitle').textContent =
+        q ? `Results for "${q}"` : 'All Departments';
+
+    renderList(list);
+}
+
+function renderList(list) {
+    const body = document.getElementById('tableBody');
+
+    if (!list.length) {
+        body.innerHTML = `<tr><td colspan="5" class="empty-state">No departments found</td></tr>`;
+        return;
+    }
+
+    body.innerHTML = list.map((d, i) => `
+        <tr>
+            <td style="color:var(--text-3);font-size:11.5px;font-weight:600">${i + 1}</td>
+            <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="
+                        width:34px;height:34px;border-radius:9px;
+                        background:linear-gradient(135deg,rgba(91,141,238,.14),rgba(91,141,238,.06));
+                        display:flex;align-items:center;justify-content:center;flex-shrink:0;
+                    ">${deptSVG()}</div>
+                    <span style="font-size:13.5px;font-weight:600">${esc(d.name)}</span>
+                </div>
+            </td>
+            <td style="color:var(--text-3);font-size:12px">${fmtDate(d.created_at)}</td>
+            <td style="color:var(--text-3);font-size:12px">${fmtDate(d.updated_at)}</td>
+            <td>
+                <div style="display:flex;gap:5px;">
+                    <button class="abtn abtn-view" onclick="openView(${d.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        View
+                    </button>
+                    <button class="abtn abtn-edit" onclick="openEdit(${d.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Edit
+                    </button>
+                    <button class="abtn abtn-delete" onclick="openDel(${d.id},'${esc(d.name)}')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4h4v2"/></svg>
+                        Delete
+                    </button>
+                </div>
+            </td>
+        </tr>`
+    ).join('');
+}
+
+/* ─── VIEW ─── */
+function openView(id) {
+    const d = departments.find(x => x.id == id); // == intentional (string/int safe)
+    if (!d) return;
+
+    document.getElementById('vDeptName').textContent = d.name;
+    document.getElementById('vBody').innerHTML = `
+        <div class="view-row">
+            <span class="view-key">ID</span>
+            <span class="view-val" style="color:var(--text-3)">#${d.id}</span>
+        </div>
+        <div class="view-row">
+            <span class="view-key">Name</span>
+            <span class="view-val">${esc(d.name)}</span>
+        </div>
+        <div class="view-row">
+            <span class="view-key">Created</span>
+            <span class="view-val">${fmtDate(d.created_at)}</span>
+        </div>
+        ${d.updated_at && d.updated_at !== d.created_at ? `
+        <div class="view-row">
+            <span class="view-key">Last Updated</span>
+            <span class="view-val">${fmtDate(d.updated_at)}</span>
+        </div>` : ''}
+    `;
+    document.getElementById('viewOverlay').classList.add('show');
+}
+
+function closeView() { document.getElementById('viewOverlay').classList.remove('show'); }
+
+/* ─── FORM ─── */
+function openAdd() {
+    editId = null;
+    document.getElementById('modalTitle').textContent = 'Add Department';
+    document.getElementById('fName').value = '';
+    document.getElementById('formOverlay').classList.add('show');
+    setTimeout(() => document.getElementById('fName').focus(), 100);
+}
+
+function openEdit(id) {
+    const d = departments.find(x => x.id === id);
+    if (!d) return;
+    editId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Department';
+    document.getElementById('fName').value = d.name;
+    document.getElementById('formOverlay').classList.add('show');
+    setTimeout(() => document.getElementById('fName').focus(), 100);
+}
+
+function closeForm() { document.getElementById('formOverlay').classList.remove('show'); }
+
+async function submitForm() {
+    const name = document.getElementById('fName').value.trim();
+    if (!name) { toast('Department name is required', 'error'); return; }
+    if (name.length < 2) { toast('Name must be at least 2 characters', 'error'); return; }
+
+    try {
+        const url    = editId ? `${API}/departments/${editId}` : `${API}/departments`;
+        const method = editId ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+            method,
+            headers: {
+                'Authorization': `Bearer ${token()}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name })
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${res.status}`);
+        }
+
+        closeForm();
+        loadDepartments();
+        toast(editId ? 'Department updated ✓' : 'Department created ✓');
+    } catch (e) {
+        toast('Error: ' + e.message, 'error');
+    }
+}
+
+/* ─── DELETE ─── */
+function openDel(id, name) {
+    deleteId = id;
+    document.getElementById('delName').textContent = `"${name}"`;
+    document.getElementById('delOverlay').classList.add('show');
+}
+
+function closeDel() { document.getElementById('delOverlay').classList.remove('show'); }
+
+async function confirmDelete() {
+    if (!deleteId) return;
+    try {
+        const res = await fetch(`${API}/departments/${deleteId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token()}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        closeDel();
+        loadDepartments();
+        toast('Department deleted');
+    } catch (e) {
+        toast('Failed to delete: ' + e.message, 'error');
+    }
+}
+
+/* ─── LOGOUT ─── */
+async function logout() {
+    try {
+        await fetch(`${API}/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token()}` }
+        });
+    } finally {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('currentUser');
+        window.location.href = 'login.html';
+    }
+}
+
+/* ─── HELPERS ─── */
+function fmtDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+// Enter key submits form
+document.getElementById('fName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitForm();
+});
+
+// Backdrop close
+['viewOverlay','formOverlay','delOverlay'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) {
+            if (id === 'viewOverlay') closeView();
+            else if (id === 'formOverlay') closeForm();
+            else closeDel();
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ypu — My Subjects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --beige:       #d4c5b9;
+            --beige-light: #ece4dc;
+            --beige-xl:    #f7f3ef;
+            --gold:        #c9a876;
+            --gold-dk:     #a87d45;
+            --white:       #ffffff;
+            --text:        #1e1e1e;
+            --text-2:      #5a5a5a;
+            --text-3:      #9a9a9a;
+            --border:      #e8e0d8;
+            --sh-sm:       0 2px 10px rgba(0,0,0,0.055);
+            --sh-md:       0 6px 22px rgba(0,0,0,0.09);
+            --sh-lg:       0 18px 48px rgba(0,0,0,0.13);
+            --c-coord:     #5b8dee;
+            --c-doctor:    #9b6fd4;
+            --c-subject:   #e8845a;
+            --c-year:      #9b6fd4;
+            --c-post:      #3db98a;
+            --sw: 268px;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font-family:'DM Sans', sans-serif; background:#f4f1ed; min-height:100vh; color:var(--text); }
+
+        /* ════════ SIDEBAR ════════ */
+        .sidebar {
+            position:fixed; left:0; top:0; width:var(--sw); height:100vh;
+            background:var(--white); border-right:1px solid var(--border);
+            box-shadow:5px 0 30px rgba(0,0,0,0.06);
+            display:flex; flex-direction:column; z-index:900; overflow-y:auto;
+        }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:var(--beige-light); border-radius:2px; }
+        .sb-brand { padding:28px 22px 24px; background:linear-gradient(140deg,#2d2520 0%,#4a3728 60%,#614832 100%); flex-shrink:0; }
+        .sb-logo { font-family:'Poppins',sans-serif; font-size:32px; font-weight:900; color:#fff; letter-spacing:-2px; line-height:1; }
+        .sb-logo span { color:var(--gold); }
+        .sb-sub { font-size:10.5px; font-weight:500; color:rgba(255,255,255,0.55); letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
+        .sb-section-label { padding:18px 22px 6px; font-size:9.5px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:var(--text-3); }
+        .sb-nav { list-style:none; padding:0 10px; }
+        .sb-link { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:9px; color:var(--text-2); text-decoration:none; font-size:13.5px; font-weight:500; transition:all .22s; margin-bottom:2px; cursor:pointer; }
+        .sb-link:hover { background:var(--beige-xl); color:var(--gold-dk); }
+        .sb-link.active { background:linear-gradient(110deg,rgba(91,141,238,.14) 0%,rgba(91,141,238,.05) 100%); color:#2a55b8; font-weight:600; box-shadow:inset 3px 0 0 var(--c-coord); }
+        .sb-link svg { width:17px; height:17px; stroke:currentColor; stroke-width:2; fill:none; flex-shrink:0; }
+        .sb-count { margin-left:auto; background:var(--beige-light); color:var(--text-2); font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; min-width:22px; text-align:center; }
+        .sb-link.active .sb-count { background:var(--c-coord); color:#fff; }
+        .sb-footer { margin-top:auto; padding:16px 14px; border-top:1px solid var(--border); }
+        .sb-user { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--beige-xl); border-radius:10px; margin-bottom:10px; }
+        .av { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--c-coord) 0%,#3a6fd8 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex-shrink:0; overflow:hidden; }
+        .av img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+        .sb-uname { font-size:12.5px; font-weight:600; line-height:1.2; }
+        .sb-urole { font-size:10.5px; color:var(--text-3); margin-top:1px; }
+        .btn-logout { width:100%; padding:9px; background:linear-gradient(135deg,#e84545 0%,#c82222 100%); color:#fff; border:none; border-radius:8px; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; transition:all .22s; display:flex; align-items:center; justify-content:center; gap:6px; }
+        .btn-logout:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(232,69,69,.35); }
+        .btn-logout svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.5; fill:none; }
+
+        /* ════════ MAIN ════════ */
+        .main { margin-left:var(--sw); padding:32px 30px; min-height:100vh; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            display:flex; align-items:center; justify-content:space-between;
+            margin-bottom:24px; flex-wrap:wrap; gap:14px;
+        }
+        .page-title-wrap h1 {
+            font-family:'Poppins',sans-serif; font-size:22px; font-weight:800;
+            letter-spacing:-0.5px; color:var(--text);
+        }
+        .page-title-wrap p { font-size:13px; color:var(--text-3); margin-top:3px; }
+
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border:none; border-radius:9px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:all .22s; white-space:nowrap; }
+        .btn svg { width:14px; height:14px; stroke:currentColor; stroke-width:2.5; fill:none; }
+        .btn-primary { background:linear-gradient(135deg,#7aaaf5 0%,var(--c-coord) 100%); color:#fff; box-shadow:0 2px 10px rgba(91,141,238,.3); }
+        .btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(91,141,238,.4); }
+        .btn-danger { background:linear-gradient(135deg,#f07a7a,#e84545); color:#fff; }
+        .btn-danger:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(232,69,69,.35); }
+        .btn-ghost { background:var(--beige-xl); border:1.5px solid var(--border); color:var(--text-2); }
+        .btn-ghost:hover { background:var(--beige-light); border-color:var(--gold); color:var(--gold-dk); }
+        .btn-sm { padding:7px 13px; font-size:12px; }
+        .btn-sm svg { width:12px; height:12px; }
+
+        /* ── TOOLBAR ── */
+        .toolbar {
+            display:flex; align-items:center; gap:10px;
+            margin-bottom:20px; flex-wrap:wrap;
+        }
+        .search-wrap {
+            position:relative; flex:1; min-width:200px; max-width:340px;
+        }
+        .search-wrap svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); width:15px; height:15px; stroke:var(--text-3); stroke-width:2; fill:none; pointer-events:none; }
+        .search-input { width:100%; padding:9px 12px 9px 34px; border:1.5px solid var(--border); border-radius:9px; font-family:inherit; font-size:13px; color:var(--text); background:var(--white); outline:none; transition:border-color .22s; }
+        .search-input:focus { border-color:var(--c-coord); }
+        .search-input::placeholder { color:var(--text-3); }
+
+        .filter-select { padding:9px 12px; border:1.5px solid var(--border); border-radius:9px; font-family:inherit; font-size:13px; color:var(--text-2); background:var(--white); outline:none; cursor:pointer; min-width:140px; }
+        .filter-select:focus { border-color:var(--c-coord); }
+
+        /* ── YEAR GROUP ── */
+        .year-group { margin-bottom:28px; }
+        .year-group-header {
+            display:flex; align-items:center; gap:10px;
+            margin-bottom:14px; padding-bottom:10px;
+            border-bottom:2px solid var(--beige-light);
+        }
+        .year-group-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,rgba(155,111,212,.18),rgba(155,111,212,.06)); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .year-group-icon svg { width:18px; height:18px; stroke:var(--c-year); stroke-width:1.8; fill:none; }
+        .year-group-name { font-family:'Poppins',sans-serif; font-size:15px; font-weight:700; color:var(--text); }
+        .year-group-count { font-size:11px; font-weight:700; color:var(--text-3); background:var(--beige-light); padding:2px 8px; border-radius:20px; }
+
+        /* ── SUBJECTS GRID ── */
+        .subjects-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+            gap:16px;
+        }
+
+        /* ── SUBJECT CARD ── */
+        .subject-card {
+            background:var(--white); border:1px solid var(--border);
+            border-radius:14px; box-shadow:var(--sh-sm);
+            overflow:hidden;
+            transition:transform .22s, box-shadow .22s;
+        }
+        .subject-card:hover { transform:translateY(-4px); box-shadow:var(--sh-md); }
+
+        .subject-card-cover {
+            height:90px;
+            background:linear-gradient(135deg,rgba(232,132,90,.25),rgba(232,132,90,.1));
+            position:relative; overflow:hidden;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .subject-card-cover img {
+            width:100%; height:100%; object-fit:cover; display:block;
+        }
+        .subject-card-cover-icon {
+            width:44px; height:44px;
+            background:rgba(232,132,90,.18);
+            border-radius:12px;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .subject-card-cover-icon svg { width:22px; height:22px; stroke:var(--c-subject); stroke-width:1.8; fill:none; }
+
+        .subject-card-body { padding:14px 16px 12px; }
+        .subject-card-name {
+            font-family:'Poppins',sans-serif; font-size:14px; font-weight:700;
+            color:var(--text); line-height:1.3;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+
+        .subject-card-meta { margin-top:10px; display:flex; flex-direction:column; gap:5px; }
+        .meta-row { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-3); }
+        .meta-row svg { width:13px; height:13px; stroke:currentColor; stroke-width:1.8; fill:none; flex-shrink:0; }
+        .meta-row strong { color:var(--text-2); font-weight:600; }
+
+        .subject-card-footer {
+            padding:10px 16px; border-top:1px solid var(--border);
+            display:flex; align-items:center; gap:6px;
+            background:var(--beige-xl);
+        }
+
+        /* ── POSTS BADGE ── */
+        .posts-badge {
+            display:inline-flex; align-items:center; gap:4px;
+            padding:3px 9px; border-radius:20px;
+            background:rgba(61,185,138,.12); color:#1e8a62;
+            font-size:11px; font-weight:700;
+        }
+        .posts-badge svg { width:11px; height:11px; stroke:currentColor; stroke-width:2; fill:none; }
+
+        /* ── EMPTY ── */
+        .list-empty { text-align:center; padding:60px 20px; color:var(--text-3); font-size:13px; }
+        .list-empty svg { width:48px; height:48px; stroke:var(--beige); stroke-width:1.5; fill:none; margin:0 auto 12px; display:block; }
+        .spinner { width:34px; height:34px; border:3px solid var(--beige-light); border-top-color:var(--gold); border-radius:50%; animation:spin .85s linear infinite; margin:0 auto 8px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* ── TOAST ── */
+        .toast { position:fixed; bottom:20px; right:22px; padding:12px 18px; border-radius:9px; box-shadow:var(--sh-md); font-size:13px; font-weight:600; color:#fff; z-index:2000; max-width:340px; animation:sup .25s ease; }
+        .toast-ok    { background:linear-gradient(135deg,#4caf50,#388e3c); }
+        .toast-error { background:linear-gradient(135deg,#e84545,#c82222); }
+        @keyframes sup { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ── MODAL ── */
+        .overlay { position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(3px); }
+        .modal { background:var(--white);border-radius:16px;box-shadow:var(--sh-lg);width:100%;max-width:480px;animation:sup .26s ease;max-height:90vh;overflow-y:auto; }
+        .modal-head { padding:22px 24px;background:linear-gradient(140deg,#2d2520 0%,#614832 100%);display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0; }
+        .modal-head h3 { font-family:'Poppins',sans-serif;font-size:17px;font-weight:700;color:#fff;margin:0; }
+        .modal-close { background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px; }
+        .modal-body { padding:24px; }
+        .modal-foot { padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end; }
+
+        .form-group { margin-bottom:16px; }
+        .form-label { display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);margin-bottom:6px; }
+        .form-input, .form-select { width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;color:var(--text);background:var(--white);outline:none;transition:border-color .22s; }
+        .form-input:focus, .form-select:focus { border-color:var(--c-coord); }
+        .form-select { cursor:pointer; }
+
+        /* image upload */
+        .img-upload-label { display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--beige-xl);border:1.5px dashed var(--beige);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text-2); }
+        .img-upload-label svg { width:13px;height:13px;stroke:currentColor;stroke-width:2.5;fill:none; }
+        .img-preview { display:none;width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:8px; }
+
+        /* confirm modal */
+        .confirm-modal { background:var(--white);border-radius:16px;box-shadow:var(--sh-lg);width:100%;max-width:360px;animation:sup .26s ease; }
+        .confirm-body { padding:28px 24px;text-align:center; }
+        .confirm-icon { width:52px;height:52px;border-radius:50%;background:rgba(232,69,69,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 14px; }
+        .confirm-icon svg { width:24px;height:24px;stroke:#e84545;stroke-width:2;fill:none; }
+        .confirm-body h3 { font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px; }
+        .confirm-body p { font-size:13px;color:var(--text-3);line-height:1.5; }
+        .confirm-foot { padding:14px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end; }
+
+        @media(max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .main { margin-left:0; padding:20px 14px; }
+            .subjects-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+    <div class="sb-brand">
+        <div class="sb-logo">y<span>p</span>u</div>
+        <div class="sb-sub">Coordinator Portal</div>
+    </div>
+    <div class="sb-section-label">Navigation</div>
+    <ul class="sb-nav">
+        <li>
+            <a class="sb-link" href="coord_home.html">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+        </li>
+        <li>
+            <a class="sb-link active" href="coord_subjects.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                My Subjects
+                <span class="sb-count" id="sc-subjects">0</span>
+            </a>
+        </li>
+        <li>
+            <a class="sb-link" href="coord_doctors.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                Department Doctors
+                <span class="sb-count" id="sc-doctors">0</span>
+            </a>
+        </li>
+        <li>
+            <a class="sb-link" href="coord_years.html">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                Academic Years
+                <span class="sb-count" id="sc-years">0</span>
+            </a>
+        </li>
+          <li><a class="sb-link " href="coord_posts.html">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+             Department Posts
+            <span class="sb-count" id="sc-posts">0</span>
+        </a></li>
+    </ul>
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="av" id="sbAvatar">C</div>
+            <div>
+                <div class="sb-uname" id="sbName">Coordinator</div>
+                <div class="sb-urole">Department Coordinator</div>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign Out
+        </button>
+    </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title-wrap">
+            <h1>My Subjects</h1>
+            <p id="pageSubtitle">Loading department subjects…</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Subject
+        </button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search subjects…" oninput="applyFilters()">
+        </div>
+        <select class="filter-select" id="yearFilter" onchange="applyFilters()">
+            <option value="">All Years</option>
+        </select>
+        <select class="filter-select" id="doctorFilter" onchange="applyFilters()">
+            <option value="">All Doctors</option>
+        </select>
+    </div>
+
+    <!-- Content -->
+    <div id="content">
+        <div class="list-empty"><div class="spinner"></div><p>Loading subjects…</p></div>
+    </div>
+
+</main>
+
+<!-- ═══ ADD / EDIT MODAL ═══ -->
+<div class="overlay" id="formOverlay">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="modalTitle">Add Subject</h3>
+            <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editId">
+
+            <div class="form-group">
+                <label class="form-label">Subject Name *</label>
+                <input type="text" id="fName" class="form-input" placeholder="e.g. Calculus I">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Academic Year *</label>
+                <select id="fYear" class="form-select">
+                    <option value="">— Select Year —</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Doctor *</label>
+                <select id="fDoctor" class="form-select">
+                    <option value="">— Select Doctor —</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Subject Image (optional)</label>
+                <label class="img-upload-label" for="fImage">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Choose Image
+                </label>
+                <input type="file" id="fImage" accept="image/*" style="display:none" onchange="previewImg(this)">
+                <div id="fImgName" style="font-size:11px;color:var(--text-3);margin-top:4px;">No file chosen</div>
+                <img id="fImgPreview" class="img-preview">
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" id="saveBtn" onclick="saveSubject()">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Save Subject
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ CONFIRM DELETE MODAL ═══ -->
+<div class="overlay" id="confirmOverlay">
+    <div class="confirm-modal">
+        <div class="confirm-body">
+            <div class="confirm-icon">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </div>
+            <h3>Delete Subject?</h3>
+            <p id="confirmMsg">This action cannot be undone.</p>
+        </div>
+        <div class="confirm-foot">
+            <button class="btn btn-ghost btn-sm" onclick="closeConfirm()">Cancel</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API   = 'http://127.0.0.1:8000/api';
+const token = () => localStorage.getItem('authToken');
+const me    = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+let allSubjects  = [];
+let allDoctors   = [];
+let allYears     = [];
+let postCounts   = {};   // subject_id -> post count
+let deleteTargetId = null;
+let imgFile = null;
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', async () => {
+    const u = me();
+    if (!token() || !u) { location.href = 'login.html'; return; }
+    if (u.role !== 'coordinator') { location.href = 'login.html'; return; }
+
+    document.getElementById('sbName').textContent   = u.name || 'Coordinator';
+    document.getElementById('sbAvatar').textContent = (u.name || 'C')[0].toUpperCase();
+    if (u.image) {
+        document.getElementById('sbAvatar').innerHTML = `<img src="${resolveImage(u.image)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+    }
+
+    await loadCoordMe();
+    await Promise.all([loadDoctors(), loadYears()]);
+    await loadSubjects();
+    await loadPostCounts();
+    renderAll();
+});
+
+/* ─── LOAD COORD ─── */
+async function loadCoordMe() {
+    try {
+        const res  = await fetch(`${API}/coordinators/me`, { headers:{ 'Authorization':`Bearer ${token()}` } });
+        const data = await res.json();
+        window._coordDeptId   = data.department_id || data.department?.id || null;
+        window._coordDeptName = data.department?.name || null;
+        window._coordRecordId = data.id || null;
+        document.getElementById('pageSubtitle').textContent =
+            window._coordDeptName ? `${window._coordDeptName} department` : 'Your department subjects';
+    } catch(e) {}
+}
+
+/* ─── LOAD DOCTORS ─── */
+async function loadDoctors() {
+    try {
+        const res  = await fetch(`${API}/doctors`, { headers:{ 'Authorization':`Bearer ${token()}` } });
+        const data = await res.json();
+        allDoctors = Array.isArray(data) ? data : (data.data || []);
+        document.getElementById('sc-doctors').textContent = allDoctors.length;
+
+        // populate doctor filter + form select
+        const opts = allDoctors.map(d => {
+            const name = d.user?.name || `Doctor #${d.id}`;
+            return `<option value="${d.id}">${esc(name)}</option>`;
+        }).join('');
+        document.getElementById('doctorFilter').innerHTML = `<option value="">All Doctors</option>${opts}`;
+        document.getElementById('fDoctor').innerHTML      = `<option value="">— Select Doctor —</option>${opts}`;
+    } catch(e) {}
+}
+
+/* ─── LOAD YEARS ─── */
+async function loadYears() {
+    try {
+        const res  = await fetch(`${API}/years`, { headers:{ 'Authorization':`Bearer ${token()}` } });
+        const data = await res.json();
+        const raw  = Array.isArray(data) ? data : (data.data || []);
+        const deptId = window._coordDeptId;
+        allYears = deptId ? raw.filter(y => y.department_id == deptId || y.department?.id == deptId) : raw;
+        document.getElementById('sc-years').textContent = allYears.length;
+
+        const opts = allYears.map(y => `<option value="${y.id}">${esc(y.name)}</option>`).join('');
+        document.getElementById('yearFilter').innerHTML = `<option value="">All Years</option>${opts}`;
+        document.getElementById('fYear').innerHTML      = `<option value="">— Select Year —</option>${opts}`;
+    } catch(e) {}
+}
+
+/* ─── LOAD SUBJECTS ─── */
+async function loadSubjects() {
+    try {
+        const res  = await fetch(`${API}/subjects`, { headers:{ 'Authorization':`Bearer ${token()}` } });
+        const data = await res.json();
+        const raw  = Array.isArray(data) ? data : (data.data || []);
+
+        // deduplicate
+        const seen = new Set();
+        const deduped = raw.filter(s => { if(seen.has(s.id)) return false; seen.add(s.id); return true; });
+
+        const deptId = window._coordDeptId;
+        allSubjects = deptId
+            ? deduped.filter(s => String(s.department_id) === String(deptId) || String(s.department?.id) === String(deptId))
+            : deduped;
+
+        document.getElementById('sc-subjects').textContent = allSubjects.length;
+    } catch(e) {}
+}
+
+/* ─── LOAD POST COUNTS ─── */
+async function loadPostCounts() {
+    if (!allSubjects.length) return;
+    const results = await Promise.allSettled(
+        allSubjects.map(s =>
+            fetch(`${API}/subjects/${s.id}/posts`, { headers:{ 'Authorization':`Bearer ${token()}` } })
+                .then(r => r.ok ? r.json() : [])
+                .then(data => {
+                    const posts = Array.isArray(data) ? data : (data.data || []);
+                    postCounts[s.id] = posts.length;
+                })
+        )
+    );
+}
+
+/* ─── APPLY FILTERS ─── */
+function applyFilters() {
+    const q      = document.getElementById('searchInput').value.toLowerCase().trim();
+    const yearId = document.getElementById('yearFilter').value;
+    const docId  = document.getElementById('doctorFilter').value;
+
+    const filtered = allSubjects.filter(s => {
+        const nameMatch = s.name.toLowerCase().includes(q);
+        const yearMatch = !yearId || String(s.year_id) === yearId || String(s.year?.id) === yearId;
+        const docMatch  = !docId  || String(s.doctor_id) === docId || String(s.doctor?.id) === docId;
+        return nameMatch && yearMatch && docMatch;
+    });
+
+    renderSubjects(filtered);
+}
+
+/* ─── RENDER ALL ─── */
+function renderAll() {
+    renderSubjects(allSubjects);
+}
+
+/* ─── RENDER SUBJECTS grouped by year ─── */
+function renderSubjects(subjects) {
+    const el = document.getElementById('content');
+
+    if (!subjects.length) {
+        el.innerHTML = `
+            <div class="list-empty">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                No subjects found
+            </div>`;
+        return;
+    }
+
+    // Group by year
+    const groups = {};
+    const yearOrder = [];
+    subjects.forEach(s => {
+        const yId   = s.year?.id   || s.year_id   || 'unknown';
+        const yName = s.year?.name || 'Unknown Year';
+        if (!groups[yId]) {
+            groups[yId] = { name: yName, subjects: [] };
+            yearOrder.push(yId);
+        }
+        groups[yId].subjects.push(s);
+    });
+
+    el.innerHTML = yearOrder.map(yId => {
+        const g = groups[yId];
+        return `
+        <div class="year-group">
+            <div class="year-group-header">
+                <div class="year-group-icon">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <span class="year-group-name">${esc(g.name)}</span>
+                <span class="year-group-count">${g.subjects.length} subject${g.subjects.length !== 1 ? 's' : ''}</span>
+            </div>
+            <div class="subjects-grid">
+                ${g.subjects.map(s => subjectCardHTML(s)).join('')}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ─── SUBJECT CARD HTML ─── */
+function subjectCardHTML(s) {
+    const imgUrl   = s.image ? resolveImage(s.image) : null;
+    const docName  = s.doctor?.user?.name || '—';
+    const yrName   = s.year?.name || '—';
+    const pCount   = postCounts[s.id] ?? 0;
+    const docId    = s.doctor?.id || s.doctor_id;
+    const docImgUrl = s.doctor?.user?.image ? resolveImage(s.doctor.user.image) : null;
+
+    return `
+    <div class="subject-card">
+        <div class="subject-card-cover">
+            ${imgUrl
+                ? `<img src="${imgUrl}" alt="${esc(s.name)}">`
+                : `<div class="subject-card-cover-icon">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                   </div>`
+            }
+        </div>
+        <div class="subject-card-body">
+            <div class="subject-card-name" title="${esc(s.name)}">${esc(s.name)}</div>
+            <div class="subject-card-meta">
+                <div class="meta-row">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <strong>Dr. ${esc(docName)}</strong>
+                </div>
+                <div class="meta-row">
+                    <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    ${esc(yrName)}
+                </div>
+            </div>
+        </div>
+        <div class="subject-card-footer">
+            <span class="posts-badge">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                ${pCount} post${pCount !== 1 ? 's' : ''}
+            </span>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openEditModal(${s.id})">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Edit
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="askDelete(${s.id},'${esc(s.name)}')">
+                <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                Delete
+            </button>
+        </div>
+    </div>`;
+}
+
+/* ─── ADD MODAL ─── */
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'Add Subject';
+    document.getElementById('editId').value  = '';
+    document.getElementById('fName').value   = '';
+    document.getElementById('fYear').value   = '';
+    document.getElementById('fDoctor').value = '';
+    document.getElementById('fImage').value  = '';
+    document.getElementById('fImgName').textContent = 'No file chosen';
+    document.getElementById('fImgPreview').style.display = 'none';
+    document.getElementById('saveBtn').textContent = 'Save Subject';
+    imgFile = null;
+    document.getElementById('formOverlay').style.display = 'flex';
+}
+
+/* ─── EDIT MODAL ─── */
+function openEditModal(id) {
+    const s = allSubjects.find(x => x.id === id);
+    if (!s) return;
+
+    document.getElementById('modalTitle').textContent = 'Edit Subject';
+    document.getElementById('editId').value  = s.id;
+    document.getElementById('fName').value   = s.name || '';
+    document.getElementById('fYear').value   = s.year?.id || s.year_id || '';
+    document.getElementById('fDoctor').value = s.doctor?.id || s.doctor_id || '';
+    document.getElementById('fImage').value  = '';
+    document.getElementById('fImgName').textContent = 'No file chosen';
+    const prev = document.getElementById('fImgPreview');
+    if (s.image) {
+        prev.src = resolveImage(s.image);
+        prev.style.display = 'block';
+    } else {
+        prev.style.display = 'none';
+    }
+    document.getElementById('saveBtn').textContent = 'Update Subject';
+    imgFile = null;
+    document.getElementById('formOverlay').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('formOverlay').style.display = 'none';
+}
+
+function previewImg(input) {
+    const file = input.files[0];
+    if (!file) return;
+    imgFile = file;
+    document.getElementById('fImgName').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const prev = document.getElementById('fImgPreview');
+        prev.src = e.target.result;
+        prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+/* ─── SAVE SUBJECT (add or update) ─── */
+async function saveSubject() {
+    const id     = document.getElementById('editId').value;
+    const name   = document.getElementById('fName').value.trim();
+    const yearId = document.getElementById('fYear').value;
+    const docId  = document.getElementById('fDoctor').value;
+
+    if (!name)   { toast('Subject name is required', 'error'); return; }
+    if (!yearId) { toast('Please select an academic year', 'error'); return; }
+    if (!docId)  { toast('Please select a doctor', 'error'); return; }
+
+    const isEdit = !!id;
+    const url    = isEdit ? `${API}/subjects/${id}` : `${API}/subjects`;
+    const method = isEdit ? 'PUT' : 'POST';
+
+    // Use FormData to support image upload
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('year_id', yearId);
+    fd.append('doctor_id', docId);
+    if (imgFile) fd.append('image', imgFile);
+    if (isEdit) fd.append('_method', 'PUT'); // Laravel method spoofing
+
+    try {
+        const res = await fetch(isEdit ? `${API}/subjects/${id}` : `${API}/subjects`, {
+            method: isEdit ? 'POST' : 'POST', // always POST for FormData + _method
+            headers: { 'Authorization': `Bearer ${token()}`, 'Accept': 'application/json' },
+            body: fd
+        });
+
+        // If the backend doesn't support _method, try direct PUT with JSON for edit
+        if (!res.ok && isEdit) {
+            const errData = await res.json().catch(() => ({}));
+            // fallback: JSON PUT without image
+            const res2 = await fetch(`${API}/subjects/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token()}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ name, year_id: yearId, doctor_id: docId })
+            });
+            if (!res2.ok) {
+                const e2 = await res2.json().catch(() => ({}));
+                throw new Error(e2.message || `HTTP ${res2.status}`);
+            }
+            const d2 = await res2.json();
+            handleSaveSuccess(d2, isEdit);
+            return;
+        }
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        handleSaveSuccess(data, isEdit);
+    } catch(e) {
+        toast('Error: ' + e.message, 'error');
+    }
+}
+
+function handleSaveSuccess(data, isEdit) {
+    const subj = data.subject || data.data || data;
+    if (isEdit) {
+        const idx = allSubjects.findIndex(s => String(s.id) === String(subj.id));
+        if (idx !== -1) allSubjects[idx] = subj;
+    } else {
+        allSubjects.unshift(subj);
+        document.getElementById('sc-subjects').textContent = allSubjects.length;
+    }
+    closeModal();
+    toast(isEdit ? 'Subject updated ✓' : 'Subject added ✓');
+    imgFile = null;
+    applyFilters();
+}
+
+/* ─── DELETE ─── */
+function askDelete(id, name) {
+    deleteTargetId = id;
+    document.getElementById('confirmMsg').textContent = `Delete "${name}"? This cannot be undone.`;
+    document.getElementById('confirmOverlay').style.display = 'flex';
+}
+
+function closeConfirm() {
+    deleteTargetId = null;
+    document.getElementById('confirmOverlay').style.display = 'none';
+}
+
+async function confirmDelete() {
+    if (!deleteTargetId) return;
+    try {
+        const res = await fetch(`${API}/subjects/${deleteTargetId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token()}`, 'Accept': 'application/json' }
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        allSubjects = allSubjects.filter(s => s.id !== deleteTargetId);
+        document.getElementById('sc-subjects').textContent = allSubjects.length;
+        closeConfirm();
+        toast('Subject deleted ✓');
+        applyFilters();
+    } catch(e) {
+        toast('Error: ' + e.message, 'error');
+        closeConfirm();
+    }
+}
+
+/* ─── LOGOUT ─── */
+async function logout() {
+    try {
+        await fetch(`${API}/logout`, { method:'POST', headers:{ 'Authorization':`Bearer ${token()}` } });
+    } finally {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('currentUser');
+        location.href = 'login.html';
+    }
+}
+
+/* ─── HELPERS ─── */
+function resolveImage(img) {
+    if (!img) return null;
+    if (img.startsWith('http')) return img;
+    const clean = img.replace(/^\/+/, '');
+    return `http://127.0.0.1:8000/${clean.startsWith('storage/') ? clean : 'storage/' + clean}`;
+}
+
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+
+// Backdrop close
+['formOverlay', 'confirmOverlay'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) {
+            id === 'formOverlay' ? closeModal() : closeConfirm();
+        }
+    });
+});
+</script>
+</body>
+</html>
